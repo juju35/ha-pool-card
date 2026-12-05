@@ -106,7 +106,12 @@ async function openCard(browser, { file, type, config, theme, width, overrides }
 
 const card = (page) => page.locator("#root > *").first();
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+const browser = await chromium.launch({
+  args: ["--disable-partial-raster"],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
 for (const s of shots) {
   const { page, context } = await openCard(browser, s);
   for (const sel of s.clicks || []) {
@@ -148,14 +153,20 @@ async function makeGif(browser, gif, { fps = 20, seconds = 3 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "pc-frames-"));
   const frames = Math.round(fps * seconds);
   for (let i = 0; i < frames; i++) {
+    // The animations of the document and of every shadow root, nested ones included: a root's getAnimations() also
+    // holds those of ::before / ::after, which Element.getAnimations() leaves out.
     const n = await page.evaluate((t) => {
-      const root = document.querySelector("#root").firstElementChild.shadowRoot;
-      const all = [...document.getAnimations(), ...root.getAnimations()];
+      const all = new Set();
+      const walk = (root) => {
+        for (const a of root.getAnimations()) all.add(a);
+        for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
+      };
+      walk(document);
       for (const a of all) {
         a.pause();
         a.currentTime = t;
       }
-      return all.length;
+      return all.size;
     }, (i * 1000) / fps);
     // An animated state with no animation to step would record frames at the machine's speed again.
     if (!n) throw new Error(`${gif.file}: no animation found to step`);
