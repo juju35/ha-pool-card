@@ -63,7 +63,7 @@ export const BASE_STYLE = `
   .btn:disabled { opacity: .45; cursor: default; }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; }
   .btn.small { width: 28px; height: 28px; padding: 0; border-radius: 50%; flex: none; }
-  .robot-row { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); --c: var(--pc-accent); }
+  .robot-row { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.08)); --c: var(--pc-accent); }
   .robot-row.crit { --c: var(--error-color, #db4437); }
   .robot-row .ring { width: 64px; height: 64px; display: block; flex: none; }
   .robot-row .ring .rt { fill: none; stroke: var(--divider-color, rgba(127,127,127,.25)); stroke-width: 6; }
