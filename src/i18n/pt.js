@@ -139,4 +139,11 @@ export default {
   session_left: "Sessão · faltam {time}",
   door_open: "Porta aberta",
   door_open_heating: "A porta está aberta enquanto a sauna aquece: feche-a para manter o calor.",
+  ph_setpoint: "Valor-alvo de pH",
+  orp_setpoint: "Valor-alvo de ORP",
+  image: "Imagem",
+  image_helper: "Uma imagem sua (/local/…, um URL) em vez do desenho; um PNG transparente mantém a sua forma sobre a relva.",
+  controller: "Controlador",
+  controller_name: "Nome do controlador",
+  controller_name_helper: "Título da secção de detalhes do controlador (as suas entidades indicam-se em YAML: controller_entities).",
 };

@@ -41,15 +41,17 @@ The cards work on top of the integrations you already use — [iopool](https://g
 - Illustrated header (90 px on both cards): the pool seen from above on its lawn, the title and subtitle on the grass at its left, a strip of coping stones along the bottom; it switches to night with a dark Home Assistant theme, day with a light one (`illustration_theme` forces day or night), and `illustration: false` brings back the classic header with the scene next to the big value
 - Animated scene of the pool (or of the round spa) on its deck: the water ripples and a current crosses it while the pump filters, bubbles rise in a spa, the heat pump spins its fan and its flame flickers while it heats, the underwater light glows in its color, the roller cover unrolls and rolls back; the water turns teal on a critical value and green when the disinfection is too low (see [Animations](#animations))
 - Header icon (pool or spa) in a round badge colored with the state (red or amber when the water needs care, blue while the filtration, the heating, the cover or the light is on, grey at rest), and a status pill on the title line: **Water OK**, **Check the water**, **Action needed**; its dot blinks while something runs
+- **Your own picture** (`image`): a picture of your pool, spa or hot tub (`/local/…` or a URL) in place of the drawing, in the illustrated header and next to the big value, whole and standing on the bottom edge — a transparent PNG keeps its shape on the lawn, by day and by night
 - Big water temperature with the air temperature, heating and cover state next to the scene
-- Colored gauges for water temperature, pH, ORP, free chlorine, salt and TDS: the ideal range in green, a warning margin in orange, critical beyond it in red (cold water in blue), the value marked on it, the ideal range written under it; all ranges configurable (`ranges`), in the unit of each sensor (°C or °F, g/L or ppm)
+- Colored gauges for water temperature, pH, ORP, free chlorine, salt and TDS: the ideal range in green, a warning margin in orange, critical beyond it in red (cold water in blue), the value marked on it, the ideal range written under it; all ranges configurable (`ranges`), in the unit of each sensor (°C or °F, g/L or ppm). The **setpoints of a chemistry controller** (`ph_setpoint`, `orp_setpoint`: a Bayrol, a dosing station…) add a tick on the gauge and *Target 820 mV* beside the ideal range
 - Advice for every value out of its range (pH too high: add pH minus…) and for equipment running without water flow (heat pump heating or electrolyser on while the pump is stopped)
 - Filtration: pump state, speed buttons (select or fan presets), time filtered today against a daily target (the `filtration_hours` option, iopool's recommendation, or the classic rule *water temperature ÷ 2*), from a sensor or computed from the pump's history
 - Electrical consumption (`power`, `energy`): the real-time power of the pool (which also confirms the filtration is running) and the cumulative energy, shown in the filtration section, discovered from the device or set one by one
 - **Pool robot**: the robot crawls along the floor of the pool in the scene while it cleans, a dotted trail behind it; a *Robot* button starts it and sends it back; its section shows its state or cleaning mode, the time left of its cycle (a ring filling up when the cycle's length is known), Start / Pause / Return (those the robot supports), its cleaning modes as buttons, its filter basket and battery. A `vacuum` entity (MyDolphin Plus, Maytronics One, iAqualink Robots…) or a plug powering the robot in its automation mode, found on the pool's device or as the pool robot of its own, or set with `robot`
 - **Sauna**: a heater (`climate`, or a `switch` / smart plug with `target_temperature`) with its temperature, humidity, door, time to temperature and session, found on a device named like a sauna or made by a sauna maker (Huum, Harvia, Tylö…) or set with `kind: sauna`. A wooden cabin in the header: the fire burns in the heater while it is on, the stones glow and steam rises while it heats; *Heating*, *Ready* or *Door open* in the pill, *Ready in 18 min* or the session's time left under the title, a progress bar to the target, target − / + and heater buttons, an alert when the door is open while it heats
-- Control buttons for the pump, the light, the heat pump, the cover, the electrolyser and the robot; heat pump target with − / + buttons; stopping the pump while the heat pump heats (pump button, or the *off* option of its speed select) asks for a confirmation (popup at the top of the card, **Cancel** focused)
-- Collapsible sections (advice, filtration, equipment; equipment folded by default), folded back by a click anywhere else on the page
+- **Controller details** (`controller_entities`, YAML only): a folded section named after your controller (`controller_name`) listing its read-only entities — connection, flow, filtration input, dosing rates… — a binary sensor as a pill in its state's colour (a lost connection or a problem in red), any other entity as its value; a click opens its history
+- Control buttons for the pump, the light, the heat pump, the cover, the electrolyser and the robot, plus **extra controls** of your own (`extra_controls`, YAML only: a second jet pump, a blower, interior and exterior lights…); heat pump target with − / + buttons; stopping the pump while the heat pump heats (pump button, or the *off* option of its speed select) asks for a confirmation (popup at the top of the card, **Cancel** focused)
+- Collapsible sections (advice, filtration, robot, equipment, controller; equipment and controller folded by default), folded back by a click anywhere else on the page
 - Detail button on the mini card (top right): it switches the mini card to the full card's content and back; a click anywhere outside the card brings the compact view back
 - Click any value to open its Home Assistant history (more-info dialog); buttons disabled while their entity is unavailable
 - Visual editor in the dashboard UI for both cards (no YAML needed)
@@ -183,6 +185,42 @@ collapsed:
 language: fr
 ```
 
+A spa run by one integration (SmartTub here) with its water chemistry measured by an external controller (Bayrol): a picture of its own, the controller's setpoints under the gauges, its details in a section of their own, and the extra jets, blower and lights:
+
+```yaml
+type: custom:pool-card
+title: Hot tub
+kind: spa
+image: /local/hot-tub.png
+water_temperature: sensor.hot_tub_water_temperature
+heat_pump: climate.hot_tub
+pump: switch.hot_tub_circulation_pump
+light: light.hot_tub_interior_light
+ph: sensor.bayrol_ph
+orp: sensor.bayrol_redox
+ph_setpoint: number.bayrol_ph_setpoint
+orp_setpoint: number.bayrol_redox_setpoint
+controller_name: Bayrol controller
+controller_entities:
+  - entity: binary_sensor.bayrol_connection
+    name: Connection
+  - entity: binary_sensor.bayrol_flow
+    name: Flow
+  - binary_sensor.bayrol_filtration_input
+  - entity: sensor.bayrol_ph_minus_dosing
+    name: pH-minus dosing
+    icon: mdi:beaker-minus
+extra_controls:
+  - entity: switch.hot_tub_jets_1
+    name: Jets 1
+  - entity: switch.hot_tub_jets_2
+    name: Jets 2
+  - entity: switch.hot_tub_blower
+    name: Blower
+  - entity: light.hot_tub_exterior_light
+    name: Exterior light
+```
+
 ```yaml
 type: custom:pool-mini-card
 device: Garden spa
@@ -215,6 +253,7 @@ target_temperature: 85
 | `water_temperature` | both | Discovered | Water temperature sensor (else the heat pump's current temperature) |
 | `air_temperature` | both | Discovered | Air temperature sensor |
 | `ph`, `orp`, `chlorine`, `salt`, `tds` | both | Discovered | Water quality sensors (`chlorine` in mg/L or ppm, or in mV for probes that report it so; `salt` in g/L or ppm) |
+| `ph_setpoint`, `orp_setpoint` | both | — | The pH and ORP setpoints of a chemistry controller (a `sensor`, `number` or `input_number`, in the unit of the measure): a tick on the gauge and *Target 7.2* / *Target 820 mV* beside the ideal range, which stays as it is. Never discovered |
 | `pump` | both | Discovered | Filtration pump: `switch`, `input_boolean`, `fan` (its preset modes are the speeds), `select` (its options are the speeds, its *off* option stops it) or `binary_sensor` (state only) |
 | `pump_speed` | both | Discovered | Speed `select` of the pump |
 | `filtration_time` | both | Discovered | Time filtered today (in min, h or s: a `history_stats` sensor, a controller's counter…); without it, computed from the pump's history |
@@ -236,6 +275,7 @@ target_temperature: 85
 | `energy` | both | Discovered | Cumulative energy of the pool (a `sensor` in Wh, kWh or MWh): its total consumption, shown in the filtration section |
 | `ranges` | both | See below | Ideal ranges: `<measure>_min` and `<measure>_max` for `water_temperature`, `ph`, `orp`, `chlorine`, `salt` and `tds`, in the unit of the sensor |
 | `illustration` | both | `true` | Illustrated header: the pool seen from above on its lawn, with the coping stones at the bottom (90 px, also on the mini card). `false` keeps the classic header, the scene next to the big value |
+| `image` | both | — | Your own picture (`/local/hot-tub.png`, a URL) in place of the drawing of the pool, the spa or the sauna — in the illustrated header and next to the big value with `illustration: false` — fitted whole (its aspect ratio kept) and standing on the bottom edge; a transparent PNG works by day and by night |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (filtration state and time of the day) |
@@ -244,7 +284,10 @@ target_temperature: 85
 | `show_filtration` | both | `true` | Filtration section |
 | `show_equipment` | both | `true` | Equipment section |
 | `show_robot` | both | `true` | The robot: its section, its button and its drawing in the scene |
-| `collapsed` | both | `[equipment]` | Sections folded by default, among `advice`, `filtration`, `robot` and `equipment` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
+| `controller_name` | both | *Controller* | Title of the controller details section |
+| `controller_entities` | both | — | **YAML only.** The read-only entities of an external controller (connection, flow, filtration input, dosing rates…), in a section of their own folded by default: each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A binary sensor is a pill in its state's colour (red for a problem on or a lost connection, green when connected, the accent while it runs), any other entity its value with its unit; a click opens its history |
+| `extra_controls` | both | — | **YAML only.** More equipment buttons after the others, in the same style (full card and the mini card's detail view): each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A `light`, `switch`, `fan` or `input_boolean` is switched on and off (lit in the accent colour while on); a `button`, `input_button` or `script` is pressed. Without `icon`: a bulb for a light, a fan for a blower, a pump for jets, else a power icon |
+| `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_advice`, `show_filtration`, `show_equipment` and `collapsed` can be set on the mini card too, in YAML or in its visual editor) and switches back; a click outside the card also brings the compact view back. `false` removes the button |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -374,6 +417,15 @@ Spa built with ESPHome, every entity found from its device (temperature, pH, fre
 |---|---|---|
 | Dark | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa.png" alt="spa card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-spa.png" alt="spa mini card" width="400"> |
 | Light | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa-light.png" alt="spa card light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-spa-light.png" alt="spa mini card light" width="400"> |
+
+### Hot tub with a picture of its own and a chemistry controller
+
+A hot tub (SmartTub style) with its chemistry measured by an external controller (Bayrol style): its own picture in place of the drawing (`image`), the controller's pH and ORP setpoints under the gauges, the controller's details unfolded, and extra controls for the second jet pump, the blower and the exterior light:
+
+| | Card | Mini card |
+|---|---|---|
+| Light | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub.png" alt="hot tub card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub.png" alt="hot tub mini card" width="400"> |
+| Dark | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub-dark.png" alt="hot tub card dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub-dark.png" alt="hot tub mini card dark" width="400"> |
 
 ### Sauna
 

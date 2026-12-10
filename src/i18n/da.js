@@ -139,4 +139,11 @@ export default {
   session_left: "Session · {time} tilbage",
   door_open: "Dør åben",
   door_open_heating: "Døren står åben, mens saunaen varmer op: luk den for at holde på varmen.",
+  ph_setpoint: "pH-sætpunkt",
+  orp_setpoint: "ORP-sætpunkt",
+  image: "Billede",
+  image_helper: "Dit eget billede (/local/…, en URL) i stedet for tegningen; en gennemsigtig PNG beholder sin form på græsplænen.",
+  controller: "Styring",
+  controller_name: "Styringens navn",
+  controller_name_helper: "Titel på afsnittet med styringens detaljer (dens enheder angives i YAML: controller_entities).",
 };

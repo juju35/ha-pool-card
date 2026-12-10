@@ -139,4 +139,11 @@ export default {
   session_left: "Sessione · {time} rimanenti",
   door_open: "Porta aperta",
   door_open_heating: "La porta è aperta mentre la sauna si scalda: chiudila per trattenere il calore.",
+  ph_setpoint: "Setpoint pH",
+  orp_setpoint: "Setpoint ORP",
+  image: "Immagine",
+  image_helper: "Un'immagine tua (/local/…, un URL) al posto del disegno; un PNG trasparente mantiene la sua forma sul prato.",
+  controller: "Centralina",
+  controller_name: "Nome della centralina",
+  controller_name_helper: "Titolo della sezione dei dettagli della centralina (le sue entità si elencano in YAML: controller_entities).",
 };

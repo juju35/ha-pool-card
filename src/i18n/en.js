@@ -139,4 +139,11 @@ export default {
   session_left: "Session · {time} left",
   door_open: "Door open",
   door_open_heating: "The door is open while the sauna heats: close it to keep the heat in.",
+  ph_setpoint: "pH setpoint",
+  orp_setpoint: "ORP setpoint",
+  image: "Image",
+  image_helper: "A picture of your own (/local/…, a URL) in place of the drawing; a transparent PNG keeps its shape on the lawn.",
+  controller: "Controller",
+  controller_name: "Controller name",
+  controller_name_helper: "Title of the controller details section (its entities are listed in YAML: controller_entities).",
 };

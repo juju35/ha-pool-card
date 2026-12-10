@@ -9,9 +9,11 @@ export const METRIC_ROLES = ["water_temperature", "ph", "orp", "chlorine", "salt
 export const SENSOR_ROLES = [...METRIC_ROLES, "air_temperature"];
 export const EQUIPMENT_ROLES = ["pump", "pump_speed", "filtration_time", "filtration_target", "heat_pump", "electrolyser", "light", "cover", "robot"];
 export const ENERGY_ROLES = ["power", "energy"];
-export const ROLES = [...SENSOR_ROLES, ...EQUIPMENT_ROLES, ...ENERGY_ROLES];
-export const DEFAULT_COLLAPSED = ["equipment"];
-export const SECTIONS = ["advice", "filtration", "robot", "equipment"];
+// The controller's own setpoints of a measure (a Bayrol, a dosing station…): set in the options, never discovered.
+export const SETPOINT_ROLES = ["ph_setpoint", "orp_setpoint"];
+export const ROLES = [...SENSOR_ROLES, ...SETPOINT_ROLES, ...EQUIPMENT_ROLES, ...ENERGY_ROLES];
+export const DEFAULT_COLLAPSED = ["equipment", "controller"];
+export const SECTIONS = ["advice", "filtration", "robot", "equipment", "controller"];
 
 // Role of an entity from its domain, device class, unit and names (entity id, translation key, names): the
 // integrations name them in English (iopool, ScreenLogic, IntelliCenter, OmniLogic, iAquaLink…), ESPHome and template

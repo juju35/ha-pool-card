@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { devices, entities, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, states } from "../scripts/mock-states.mjs";
+import { devices, entities, hotTubConfig, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, states } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 
 const pc = load();
@@ -692,4 +692,89 @@ test("the pool robot of its own is looked up again only when the registry or the
   assert.equal(pc.poolRobot({ entities: ents, states: { ...base, "sensor.other": { state: "1", attributes: {} } } }), undefined);
   const ids = pc.stateIds(base);
   assert.equal(pc.stateIds(base), ids);
+});
+
+test("issue #43: a picture of its own replaces the drawing, in the banner and next to the big value", () => {
+  const card = newCard({ ...spaConfig, image: "/local/hot-tub.png" });
+  const out = html(card);
+  assert.match(out, /class="scene clickable[^"]* custom[ "]/);
+  assert.match(out, /<image class="custom-image" href="\/local\/hot-tub.png"[^>]*preserveAspectRatio="xMidYMax meet"/);
+  assert.doesNotMatch(out, /class="coping"/);
+  const classic = html(newCard({ ...spaConfig, image: "/local/hot-tub.png", illustration: false }));
+  assert.match(classic, /class="custom-image"/);
+  const night = html(newCard({ ...spaConfig, image: "/local/hot-tub.png", illustration_theme: "night" }));
+  assert.match(night, /banner night/);
+  assert.match(night, /class="custom-image"/);
+  // A quote in the path cannot break out of the attribute.
+  assert.match(html(newCard({ ...spaConfig, image: '/local/a"b.png' })), /href="\/local\/a&quot;b.png"/);
+  assert.doesNotMatch(html(newCard(spaConfig)), /class="custom-image"/);
+});
+
+test("issue #43: the controller's pH and ORP setpoints are shown under their gauges, beside the ideal range", () => {
+  const out = html(newCard(hotTubConfig));
+  assert.match(out, /Ideal 700–850 mV<\/span><span class="g-target">Target 820 mV<\/span>/);
+  assert.match(out, /<span class="g-target">Target 7.2<\/span>/);
+  assert.equal((out.match(/class="g-set"/g) || []).length, 2);
+  assert.match(out, /aria-label="ORP \(redox\) 832 mV, Ideal 700–850 mV, Target 820 mV"/);
+  // Unavailable setpoint: no target.
+  const off = html(newCard(hotTubConfig, makeHass({ "number.bayrol_consigne_redox": { state: "unavailable" } })));
+  assert.doesNotMatch(off, /Target 820 mV/);
+  assert.match(off, /Target 7.2/);
+  assert.doesNotMatch(html(newCard(poolConfig)), /class="g-target"|class="g-set"/);
+});
+
+test("issue #43: the controller's details are a named section, folded by default, its entities read only", () => {
+  const folded = newCard({ ...hotTubConfig, collapsed: undefined });
+  let out = html(folded);
+  assert.match(out, /data-section="controller" aria-expanded="false"[^>]*>.*<span>Bayrol controller<\/span>/);
+  assert.doesNotMatch(out, /Filtration input/);
+  click(folded, { action: "toggle_section", section: "controller" });
+  out = html(folded);
+  assert.match(out, /data-section="controller" aria-expanded="true"/);
+  assert.match(out, /data-entity="binary_sensor.bayrol_connexion"[^>]*><span class="k">.*<span>Connection<\/span><\/span><span class="chip ok">/);
+  assert.match(out, /<span>pH-minus dosing<\/span><\/span><span class="v">12 %<\/span>/);
+  // No command in the section: a click opens the more-info dialog.
+  click(folded, { entity: "sensor.bayrol_dosage_ph" });
+  assert.equal(folded.events.at(-1).detail.entityId, "sensor.bayrol_dosage_ph");
+  // A lost connection is red; the default title; a plain entity id with its friendly name.
+  const lost = html(newCard({ ...hotTubConfig, controller_name: undefined, controller_entities: ["binary_sensor.bayrol_connexion"] }, makeHass({ "binary_sensor.bayrol_connexion": { state: "off" } })));
+  assert.match(lost, /<span>Controller<\/span>/);
+  assert.match(lost, /<span>Controller Connection<\/span><\/span><span class="chip crit">/);
+  assert.doesNotMatch(html(newCard(poolConfig)), /data-section="controller"/);
+});
+
+test("issue #43: extra controls are buttons like the others: toggled, or pressed for a button", () => {
+  const card = newCard(hotTubConfig);
+  const out = html(card);
+  for (const name of ["Jets 1", "Jets 2", "Blower", "Exterior light"]) assert.match(out, new RegExp(`<span>${name}</span></button>`));
+  assert.match(out, /class="btn on" data-action="toggle" data-entity="switch.jacuzzi_jets_1"/);
+  assert.match(out, /class="btn" data-action="toggle" data-entity="switch.jacuzzi_jets_2"/);
+  click(card, { action: "toggle", entity: "switch.jacuzzi_jets_2" });
+  assert.deepEqual(plain(card._hass.calls.at(-1)), ["switch", "turn_on", { entity_id: "switch.jacuzzi_jets_2" }]);
+  click(card, { action: "toggle", entity: "light.jacuzzi_exterieur" });
+  assert.deepEqual(plain(card._hass.calls.at(-1)), ["light", "turn_on", { entity_id: "light.jacuzzi_exterieur" }]);
+  // An icon of Home Assistant, and a button pressed.
+  const hass = makeHass({}, {});
+  hass.states["button.jacuzzi_purge"] = { entity_id: "button.jacuzzi_purge", state: "2026-07-14T08:00:00Z", attributes: { friendly_name: "Purge" } };
+  const b = newCard({ ...hotTubConfig, extra_controls: [{ entity: "button.jacuzzi_purge", icon: "mdi:air-filter" }] }, hass);
+  assert.match(html(b), /data-action="press" data-entity="button.jacuzzi_purge"[^>]*><ha-icon class="icon" icon="mdi:air-filter"><\/ha-icon><span>Purge<\/span>/);
+  click(b, { action: "press", entity: "button.jacuzzi_purge" });
+  assert.deepEqual(plain(hass.calls.at(-1)), ["button", "press", { entity_id: "button.jacuzzi_purge" }]);
+  // The mini card keeps its round buttons; its detail view shows the extra controls.
+  const mini = newCard(hotTubConfig, makeHass(), pc.PoolMiniCard);
+  assert.doesNotMatch(html(mini), /Jets 1/);
+  click(mini, { action: "zoom" });
+  assert.match(html(mini), /Jets 1/);
+});
+
+test("issue #43: a change of a listed entity redraws the card, and the editors offer the simple options", () => {
+  const card = newCard(hotTubConfig);
+  const hass = makeHass({ "switch.jacuzzi_jets_2": { state: "on" } });
+  card.hass = hass;
+  assert.match(html(card), /class="btn on" data-action="toggle" data-entity="switch.jacuzzi_jets_2"/);
+  for (const Editor of [pc.PoolCardEditor, pc.PoolMiniCardEditor]) {
+    const names = JSON.stringify(new Editor()._schema.call({ _hass: makeHass(), _config: {}, constructor: Editor }));
+    for (const n of ["image", "controller_name", "ph_setpoint", "orp_setpoint"]) assert.match(names, new RegExp(`"name":"${n}"`));
+    assert.doesNotMatch(names, /controller_entities|extra_controls/);
+  }
 });

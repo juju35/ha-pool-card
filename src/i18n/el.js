@@ -139,4 +139,11 @@ export default {
   session_left: "Συνεδρία · απομένουν {time}",
   door_open: "Πόρτα ανοιχτή",
   door_open_heating: "Η πόρτα είναι ανοιχτή ενώ η σάουνα ζεσταίνεται: κλείστε την για να κρατήσετε τη ζέστη.",
+  ph_setpoint: "Τιμή στόχου pH",
+  orp_setpoint: "Τιμή στόχου ORP",
+  image: "Εικόνα",
+  image_helper: "Μια δική σας εικόνα (/local/…, URL) στη θέση του σχεδίου· ένα διαφανές PNG διατηρεί το σχήμα του πάνω στο γκαζόν.",
+  controller: "Ελεγκτής",
+  controller_name: "Όνομα ελεγκτή",
+  controller_name_helper: "Τίτλος της ενότητας με τις λεπτομέρειες του ελεγκτή (οι οντότητές του ορίζονται σε YAML: controller_entities).",
 };

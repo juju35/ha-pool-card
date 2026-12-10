@@ -139,4 +139,11 @@ export default {
   session_left: "Saunagang · noch {time}",
   door_open: "Tür offen",
   door_open_heating: "Die Tür ist offen, während die Sauna heizt: schließen Sie sie, um die Wärme zu halten.",
+  ph_setpoint: "pH-Sollwert",
+  orp_setpoint: "ORP-Sollwert",
+  image: "Bild",
+  image_helper: "Ein eigenes Bild (/local/…, eine URL) anstelle der Zeichnung; ein transparentes PNG behält seine Form auf dem Rasen.",
+  controller: "Steuerung",
+  controller_name: "Name der Steuerung",
+  controller_name_helper: "Titel des Abschnitts mit den Details der Steuerung (ihre Entitäten werden in YAML aufgelistet: controller_entities).",
 };

@@ -156,10 +156,21 @@ export class PoolCard extends HTMLElement {
     }
     const setup = setupOf(h, this._config);
     if (setup.error) return null;
-    const ids = Object.values(setup.roles);
+    const ids = [...Object.values(setup.roles), ...this._listIds()];
     if (setup.roles.robot) ids.push(...Object.values(robotParts(h, setup.roles.robot)));
     const rt = this._runtime(setup.roles);
     return [h.entities, h.devices, h.language, h.locale, h.themes?.darkMode, rt === null ? null : Math.round(rt * 60), ...ids.map((id) => h.states[id])];
+  }
+
+  // The entities of the YAML lists (controller details, extra controls): an entity id, or `{ entity, name, icon }`.
+  _list(key) {
+    const list = this._config?.[key];
+    if (!Array.isArray(list)) return [];
+    return list.map((x) => (typeof x === "string" ? { entity: x } : x && typeof x === "object" ? x : null)).filter((x) => typeof x?.entity === "string" && x.entity);
+  }
+
+  _listIds() {
+    return [...this._list("controller_entities"), ...this._list("extra_controls")].map((x) => x.entity);
   }
 
   connectedCallback() {
@@ -325,6 +336,9 @@ export class PoolCard extends HTMLElement {
       const range = rangeOf(role, unit, kind, c.ranges || {});
       const v = num(s);
       metrics[role] = { role, entity: s.entity_id, v, unit: range.unit, range, ...levelOf(range, v) };
+      // The controller's setpoint of the measure (`ph_setpoint`, `orp_setpoint`), shown under its gauge.
+      const sp = num(this._s(roles[`${role}_setpoint`]));
+      if (sp !== null) metrics[role].setpoint = sp;
     }
     if (metrics.tds) {
       const range = tdsRange(metrics.tds.range, metrics.salt, roles.electrolyser, c.ranges || {});
@@ -526,6 +540,17 @@ export class PoolCard extends HTMLElement {
     return this._config.illustration !== false;
   }
 
+  // `image`: a picture of your own (`/local/…`, a URL) in place of the drawing of the pool, the spa or the sauna,
+  // fitted whole in the scene's box and standing on its bottom edge (a transparent PNG keeps its shape on the lawn).
+  _image() {
+    const img = this._config.image;
+    return typeof img === "string" && img.trim() ? img.trim() : "";
+  }
+
+  _imageSvg(w, h) {
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><image class="custom-image" href="${esc(this._image())}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/></svg>`;
+  }
+
   // The illustrated banner (the pool on its lawn, the title on the grass), or the classic header with
   // `illustration: false`.
   _header(m, sub) {
@@ -620,8 +645,8 @@ export class PoolCard extends HTMLElement {
     const s = this._scene(m);
     const banner = night !== undefined;
     const dark = (banner ? night : this._hass.themes?.darkMode) ? " dark" : "";
-    const svg = sceneSvg({ ...s, uid: this._uid, ...(banner ? { viewBox: "0 6 120 90" } : {}) });
-    return `<div class="scene clickable ${m.water}${dark}${s.running ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.metrics.water_temperature?.entity || m.roles.pump || "")}">${svg}</div>`;
+    const svg = this._image() ? this._imageSvg(120, 96) : sceneSvg({ ...s, uid: this._uid, ...(banner ? { viewBox: "0 6 120 90" } : {}) });
+    return `<div class="scene clickable ${m.water}${dark}${this._image() ? " custom" : ""}${s.running ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.metrics.water_temperature?.entity || m.roles.pump || "")}">${svg}</div>`;
   }
 
   _hero(m) {
@@ -671,12 +696,33 @@ export class PoolCard extends HTMLElement {
     }
     if (m.electro && ["switch", "input_boolean"].includes(domainOf(r.electrolyser)))
       list.push(btn("toggle", r.electrolyser, ICONS.electrolyser, this._t("electrolyser"), m.electro.state === "on"));
-    return list.join("") + robot;
+    return list.join("") + robot + this._extraControls();
+  }
+
+  // `extra_controls`: more equipment of the pool or the spa (a second jet pump, a blower, interior and exterior
+  // lights…), each a button like the others: on / off for a light, switch, fan or input_boolean, press for a button
+  // or a script. Full card (and the mini card's detail view) only.
+  _extraControls() {
+    return this._list("extra_controls")
+      .map(({ entity, name, icon }) => {
+        const s = this._s(entity);
+        const d = domainOf(entity);
+        const label = typeof name === "string" && name ? name : s?.attributes?.friendly_name || entity;
+        const press = PRESS_DOMAINS.includes(d);
+        const on = !press && isOn(s);
+        return this._btn(press ? "press" : "toggle", entity, typeof icon === "string" && icon ? icon : extraIcon(s, d, `${label} ${entity}`), label, on, false);
+      })
+      .join("");
+  }
+
+  // `icon`: an SVG path of the card, or an `mdi:` icon of Home Assistant.
+  _icon(icon) {
+    return /^[a-z]+:/i.test(icon) ? `<ha-icon class="icon" icon="${esc(icon)}"></ha-icon>` : svgIcon(icon);
   }
 
   _btn(action, entity, icon, label, on, round) {
     const off = !valid(this._s(entity));
-    return `<button class="btn${round ? " round" : ""}${on ? " on" : ""}" data-action="${action}" data-entity="${esc(entity)}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on ? "true" : "false"}"${off ? " disabled" : ""}>${svgIcon(icon)}${round ? "" : `<span>${esc(label)}</span>`}</button>`;
+    return `<button class="btn${round ? " round" : ""}${on ? " on" : ""}" data-action="${action}" data-entity="${esc(entity)}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on ? "true" : "false"}"${off ? " disabled" : ""}>${this._icon(icon)}${round ? "" : `<span>${esc(label)}</span>`}</button>`;
   }
 
   // ----- Sauna -------------------------------------------------------------
@@ -684,8 +730,8 @@ export class PoolCard extends HTMLElement {
   _saunaScene(m, night) {
     const banner = night !== undefined;
     const dark = (banner ? night : this._hass.themes?.darkMode) ? " dark" : "";
-    const svg = saunaSvg({ on: m.on, heating: m.heating, level: m.level, uid: this._uid });
-    return `<div class="scene sauna-scene clickable${dark}${m.heating ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.roles.heater || m.roles.temperature || "")}">${svg}</div>`;
+    const svg = this._image() ? this._imageSvg(150, 80) : saunaSvg({ on: m.on, heating: m.heating, level: m.level, uid: this._uid });
+    return `<div class="scene sauna-scene clickable${dark}${this._image() ? " custom" : ""}${m.heating ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.roles.heater || m.roles.temperature || "")}">${svg}</div>`;
   }
 
   _temp(v, unit) {
@@ -763,17 +809,24 @@ export class PoolCard extends HTMLElement {
   }
 
   _gauge(metric) {
-    const [min, max] = scaleOf(metric.range, metric.v);
+    let [min, max] = scaleOf(metric.range, metric.v);
+    const sp = metric.setpoint ?? null;
+    if (sp !== null) [min, max] = [Math.min(min, sp), Math.max(max, sp)];
     const { v, unit } = this._value(metric);
     const loc = this._locale();
     const d = metric.range.digits;
-    const ideal = `${fmtNum(metric.range.ideal[0], d, loc)}–${fmtNum(metric.range.ideal[1], d, loc)}${metric.role === "ph" ? "" : ` ${metric.unit}`}`;
-    const pos = metric.v === null ? null : clamp(((metric.v - min) / (max - min)) * 100, 0, 100);
+    const suffix = metric.role === "ph" ? "" : ` ${metric.unit}`;
+    const ideal = `${fmtNum(metric.range.ideal[0], d, loc)}–${fmtNum(metric.range.ideal[1], d, loc)}${suffix}`;
+    const at = (x) => clamp(((x - min) / (max - min)) * 100, 0, 100).toFixed(2);
+    const pos = metric.v === null ? null : at(metric.v);
     const label = this._t(metric.role);
-    return `<div class="gauge clickable ${metric.cls}" role="button" tabindex="0" data-entity="${esc(metric.entity)}" aria-label="${esc(`${label} ${v} ${unit}, ${this._t("ideal", { range: ideal })}`)}">
+    const idealText = this._t("ideal", { range: ideal });
+    // The controller's setpoint: a tick on the track and "Target 820 mV" beside the ideal range.
+    const target = sp === null ? "" : `${this._t("target")} ${fmtNum(sp, d, loc)}${suffix}`;
+    return `<div class="gauge clickable ${metric.cls}" role="button" tabindex="0" data-entity="${esc(metric.entity)}" aria-label="${esc(`${label} ${v} ${unit}, ${idealText}${target ? `, ${target}` : ""}`)}">
         <div class="g-head">${svgIcon(METRIC_ICONS[metric.role])}<span class="g-label">${esc(label)}</span><span class="g-value">${esc(v)}${unit ? `<small>${esc(unit)}</small>` : ""}</span></div>
-        <div class="g-track" style="background:${trackOf(metric.range, [min, max])}">${pos === null ? "" : `<div class="g-mark" style="left:${pos.toFixed(2)}%"></div>`}</div>
-        <div class="g-range">${esc(this._t("ideal", { range: ideal }))}</div>
+        <div class="g-track" style="background:${trackOf(metric.range, [min, max])}">${sp === null ? "" : `<div class="g-set" style="left:${at(sp)}%"></div>`}${pos === null ? "" : `<div class="g-mark" style="left:${pos}%"></div>`}</div>
+        <div class="g-range"><span>${esc(idealText)}</span>${target ? `<span class="g-target">${esc(target)}</span>` : ""}</div>
       </div>`;
   }
 
@@ -924,6 +977,35 @@ export class PoolCard extends HTMLElement {
     return this._section("equipment", ICONS.tools, this._t("equipment"), `<div class="tiles">${tiles.join("")}</div>`);
   }
 
+  // `controller_entities`: the details of an external controller (a Bayrol, a dosing station…), read only and
+  // folded by default under `controller_name`: connection, flow, filtration input, dosing rates… A binary sensor is a
+  // pill in its state's colour, any other entity its value; a click opens its history.
+  _controllerSection() {
+    const items = this._list("controller_entities");
+    if (!items.length) return "";
+    const loc = this._locale();
+    const rows = items.map(({ entity, name, icon }) => {
+      const s = this._s(entity);
+      const d = domainOf(entity);
+      const label = typeof name === "string" && name ? name : s?.attributes?.friendly_name || entity;
+      const ic = typeof icon === "string" && icon ? icon : detailIcon(s, d);
+      let value;
+      if (!valid(s)) value = `<span class="chip idle"><span class="dot"></span><span class="chip-text">${esc(this._t("unavailable"))}</span></span>`;
+      else if (d === "binary_sensor") {
+        const text = typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : this._t(s.state === "on" ? "on" : "off");
+        value = `<span class="chip ${binaryCls(s)}"><span class="dot"></span><span class="chip-text">${esc(text)}</span></span>`;
+      } else {
+        const v = num(s);
+        const unit = s.attributes?.unit_of_measurement || "";
+        const text = v !== null ? `${fmtNum(v, Number.isInteger(v) ? 0 : Math.min(2, String(s.state).split(".")[1]?.length || 1), loc)}${unit ? ` ${unit}` : ""}` : typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : humanize(s.state);
+        value = `<span class="v">${esc(text)}</span>`;
+      }
+      return `<div class="row clickable" role="button" tabindex="0" data-entity="${esc(entity)}"><span class="k">${this._icon(ic)}<span>${esc(label)}</span></span>${value}</div>`;
+    });
+    const title = typeof this._config.controller_name === "string" && this._config.controller_name.trim() ? this._config.controller_name.trim() : this._t("controller");
+    return this._section("controller", ICONS.chip, title, `<div class="filtration controller">${rows.join("")}</div>`);
+  }
+
   _render() {
     const m = this._model();
     if (m.error) return this._errorCard(m.error);
@@ -942,6 +1024,7 @@ export class PoolCard extends HTMLElement {
     if (c.show_filtration !== false) parts.push(this._filtration(m));
     parts.push(this._robotSection(m));
     if (c.show_equipment !== false) parts.push(this._equipment(m));
+    parts.push(this._controllerSection());
     return `<style>${BASE_STYLE}${FULL_STYLE}${accentStyle(this._hass)}</style>
       <ha-card>
         ${this._header(m, this._subtitle(m))}
@@ -1003,6 +1086,10 @@ export class PoolCard extends HTMLElement {
       const cmd = el.dataset.cmd;
       if (cmd === "toggle") return this._call(domainOf(entity), s.state === "on" ? "turn_off" : "turn_on", { entity_id: entity });
       return this._call("vacuum", cmd, { entity_id: entity });
+    }
+    if (action === "press") {
+      const d = domainOf(entity);
+      return d === "script" ? this._call("script", "turn_on", { entity_id: entity }) : this._call(d, "press", { entity_id: entity });
     }
     if (action === "robot_mode") return this._call("select", "select_option", { entity_id: entity, option: el.dataset.option });
     if (action === "heat_pump") {
@@ -1079,6 +1166,39 @@ export const METRIC_ICONS = {
   tds: ICONS.tds,
 };
 export const lightIcon = (s) => (isOn(s) ? ICONS.light_on : ICONS.light);
+// Extra controls pressed rather than switched.
+export const PRESS_DOMAINS = ["button", "input_button", "script"];
+// The icon of an extra control without `icon`: a light's bulb, a fan for a blower, the pump for jets, else power.
+export const extraIcon = (s, d, text) => {
+  if (d === "light") return lightIcon(s);
+  const n = norm(text);
+  if (d === "fan" || /blow|souffl|gebl(a|ä)se|soplador|soffiante|air/.test(n)) return ICONS.fan;
+  if (/jet|pump|pompe|pumpe|bomba|pompa|massage/.test(n)) return ICONS.pump;
+  if (/light|lumi|lamp|licht|luz|led/.test(n)) return lightIcon(s);
+  return PRESS_DOMAINS.includes(d) ? ICONS.play : ICONS.power;
+};
+// The icon of a controller detail without `icon`, from its device class.
+export const detailIcon = (s, d) => {
+  const dc = s?.attributes?.device_class;
+  if (dc === "connectivity") return ICONS.link;
+  if (["problem", "safety", "tamper", "gas", "smoke", "moisture"].includes(dc)) return ICONS.alert;
+  if (["running", "moving", "power"].includes(dc) && d === "binary_sensor") return ICONS.pump;
+  if (dc === "volume_flow_rate" || dc === "water" || dc === "volume") return ICONS.water;
+  if (dc === "duration" || dc === "timestamp") return ICONS.timer;
+  if (dc === "power" || dc === "current" || dc === "voltage") return ICONS.flash;
+  if (dc === "energy") return ICONS.counter;
+  if (dc === "temperature") return ICONS.thermometer;
+  if (dc === "ph") return ICONS.ph;
+  return ICONS.info;
+};
+// A binary sensor's colour: an alert when a problem is on or a connection lost, the accent while something runs.
+export const binaryCls = (s) => {
+  const dc = s.attributes?.device_class;
+  const on = s.state === "on";
+  if (["problem", "safety", "tamper", "gas", "smoke", "moisture", "battery", "carbon_monoxide"].includes(dc)) return on ? "crit" : "ok";
+  if (dc === "connectivity") return on ? "ok" : "crit";
+  return on ? "active" : "idle";
+};
 // The sauna's accent: the heater's warm orange instead of the water's blue.
 export const saunaAccent = (hass) => `:host { --pc-accent: ${hass?.themes?.darkMode ? "#ff922b" : "#e8590c"}; }`;
 export const accentStyle = (hass) => `:host { --pc-accent: ${hass?.themes?.darkMode ? "#4fc3f7" : "#0277bd"}; }`;

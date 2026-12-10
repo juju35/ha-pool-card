@@ -11,6 +11,8 @@ export const ENTITY_DOMAINS = {
   air_temperature: ["sensor"],
   ph: ["sensor"],
   orp: ["sensor"],
+  ph_setpoint: ["sensor", "number", "input_number"],
+  orp_setpoint: ["sensor", "number", "input_number"],
   chlorine: ["sensor"],
   salt: ["sensor"],
   tds: ["sensor"],
@@ -92,7 +94,7 @@ export class PoolEditorBase extends HTMLElement {
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => this._label(s.name);
-      this._form.computeHelper = (s) => (s.name === "device" ? t(this._hass, this._config, "device_helper") : s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : s.name === "invert_cover" ? t(this._hass, this._config, "invert_cover_helper") : undefined);
+      this._form.computeHelper = (s) => (s.name === "device" ? t(this._hass, this._config, "device_helper") : s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : s.name === "invert_cover" ? t(this._hass, this._config, "invert_cover_helper") : s.name === "image" ? t(this._hass, this._config, "image_helper") : s.name === "controller_name" ? t(this._hass, this._config, "controller_name_helper") : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
@@ -143,8 +145,10 @@ export class PoolCardEditor extends PoolEditorBase {
 
   static extraFields(tr) {
     return [
+      { name: "image", selector: { text: {} } },
       { name: "illustration_theme", selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) } } },
       { name: "filtration_hours", selector: { number: { min: 0, max: 24, step: 0.5, mode: "box", unit_of_measurement: "h" } } },
+      { name: "controller_name", selector: { text: {} } },
       {
         name: "collapsed",
         selector: { select: { multiple: true, mode: "list", options: SECTIONS.map((value) => ({ value, label: tr(value) })) } },

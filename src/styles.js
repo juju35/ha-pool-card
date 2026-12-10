@@ -14,6 +14,10 @@ export const BASE_STYLE = `
   :host { display: block; min-width: 0; --pc-natural-width: 380px; }
   :host::before { content: ""; display: grid; grid-template-columns: minmax(0, var(--pc-natural-width)); height: 0; }
   .icon { width: 18px; height: 18px; fill: currentColor; flex: none; }
+  ha-icon.icon { display: inline-flex; --mdc-icon-size: 18px; }
+  .row .k ha-icon.icon, .tile .k ha-icon.icon { --mdc-icon-size: 16px; }
+  /* image: the user's own picture in place of the drawing, whole and standing on the scene's bottom edge. */
+  .scene.custom svg { overflow: hidden; }
   .muted { color: var(--secondary-text-color); }
   .clickable { cursor: pointer; }
   [role="button"]:focus-visible, button:focus-visible { outline: 2px solid var(--primary-color, var(--pc-accent)); outline-offset: 2px; }
@@ -218,7 +222,11 @@ export const BASE_STYLE = `
   .g-mark { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-sizing: border-box;
             background: var(--card-background-color, #fff); border: 3px solid color-mix(in srgb, var(--c, var(--pc-idle)) 75%, var(--primary-text-color));
             transition: left .6s ease; }
-  .g-range { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-range { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; min-width: 0; }
+  .g-range > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .g-target { font-weight: 500; color: color-mix(in srgb, var(--secondary-text-color) 60%, var(--primary-text-color)); }
+  /* The controller's setpoint: a thin tick across the track, under the value's mark. */
+  .g-set { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--primary-text-color); opacity: .55; transition: left .6s ease; }
   .bar { height: 6px; border-radius: 3px; background: var(--divider-color, rgba(127,127,127,.25)); overflow: hidden; flex: 1 1 auto; min-width: 40px; }
   .bar > div { height: 100%; border-radius: 3px; background: var(--c, var(--pc-accent)); transition: width .6s ease; }
   ${"" /* placeholder kept empty: the shared style ends here */}
@@ -258,6 +266,11 @@ export const FULL_STYLE = `
          background: color-mix(in srgb, var(--c, var(--pc-ok)) 10%, transparent); }
   .tip .icon { width: 18px; height: 18px; color: var(--c, var(--pc-ok)); margin-top: 0; }
   .filtration { display: flex; flex-direction: column; gap: 8px; }
+  /* Controller details: the name on the left, the value or state pill on the right. */
+  .controller .row { flex-wrap: nowrap; }
+  .controller .row .k { flex: 1 1 auto; min-width: 0; }
+  .controller .row .k > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .controller .row > .v, .controller .row > .chip { margin-left: auto; flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
   .row { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; flex-wrap: wrap; }
   .row .k { color: var(--secondary-text-color); display: inline-flex; align-items: center; gap: 6px; }
   .row .k .icon { width: 16px; height: 16px; }
