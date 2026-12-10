@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH-instelwaarde",
   orp_setpoint: "ORP-instelwaarde",
   image: "Afbeelding",
-  image_helper: "Een eigen afbeelding (/local/…, een URL) in plaats van de tekening; een transparante PNG behoudt zijn vorm op het gras.",
+  image_helper: "Een eigen afbeelding (/local/…, een URL) naast de grote waarde, in de kaart zelf; de geïllustreerde koptekst houdt zijn tekening.",
   controller: "Regelaar",
   controller_name: "Naam van de regelaar",
   controller_name_helper: "Titel van de sectie met de details van de regelaar (de entiteiten staan in YAML: controller_entities).",

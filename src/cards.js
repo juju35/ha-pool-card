@@ -540,8 +540,9 @@ export class PoolCard extends HTMLElement {
     return this._config.illustration !== false;
   }
 
-  // `image`: a picture of your own (`/local/…`, a URL) in place of the drawing of the pool, the spa or the sauna,
-  // fitted whole in the scene's box and standing on its bottom edge (a transparent PNG keeps its shape on the lawn).
+  // `image`: a picture of your own (`/local/…`, a URL) in the card's body, next to the big value, in place of the
+  // drawing there; fitted whole in the scene's box and standing on its bottom edge. The illustrated banner always keeps
+  // the drawn scene, and the compact mini card shows no picture.
   _image() {
     const img = this._config.image;
     return typeof img === "string" && img.trim() ? img.trim() : "";
@@ -641,12 +642,14 @@ export class PoolCard extends HTMLElement {
   }
 
   // The scene: in the banner (`night` given: drawn from the deck's top edge, dark at night), else beside the big value.
-  _sceneHtml(m, night) {
+  // `image` (true in the card's body only): the user's picture instead of the drawing.
+  _sceneHtml(m, night, image = false) {
     const s = this._scene(m);
     const banner = night !== undefined;
     const dark = (banner ? night : this._hass.themes?.darkMode) ? " dark" : "";
-    const svg = this._image() ? this._imageSvg(120, 96) : sceneSvg({ ...s, uid: this._uid, ...(banner ? { viewBox: "0 6 120 90" } : {}) });
-    return `<div class="scene clickable ${m.water}${dark}${this._image() ? " custom" : ""}${s.running ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.metrics.water_temperature?.entity || m.roles.pump || "")}">${svg}</div>`;
+    const own = image && !!this._image();
+    const svg = own ? this._imageSvg(120, 96) : sceneSvg({ ...s, uid: this._uid, ...(banner ? { viewBox: "0 6 120 90" } : {}) });
+    return `<div class="scene clickable ${m.water}${dark}${own ? " custom" : ""}${s.running ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.metrics.water_temperature?.entity || m.roles.pump || "")}">${svg}</div>`;
   }
 
   _hero(m) {
@@ -667,7 +670,8 @@ export class PoolCard extends HTMLElement {
     const big = w
       ? `<div class="big clickable" role="button" tabindex="0" data-entity="${esc(w.entity)}" aria-label="${esc(`${this._t("water_temperature")} ${this._value(w).v} ${w.unit}`)}"><span class="val">${esc(this._value(w).v)}<small>${esc(w.unit)}</small></span><span class="lbl">${esc(this._t("water"))}</span></div>`
       : "";
-    return `<div class="hero">${this._illustrated() ? "" : this._sceneHtml(m)}<div class="info">${big}${lines.join("")}</div></div>`;
+    const scene = !this._illustrated() || this._image() ? this._sceneHtml(m, undefined, true) : "";
+    return `<div class="hero">${scene}<div class="info">${big}${lines.join("")}</div></div>`;
   }
 
   // Control buttons of the equipment that can be switched: pump, light, heat pump, cover, electrolyser.
@@ -727,11 +731,12 @@ export class PoolCard extends HTMLElement {
 
   // ----- Sauna -------------------------------------------------------------
 
-  _saunaScene(m, night) {
+  _saunaScene(m, night, image = false) {
     const banner = night !== undefined;
     const dark = (banner ? night : this._hass.themes?.darkMode) ? " dark" : "";
-    const svg = this._image() ? this._imageSvg(150, 80) : saunaSvg({ on: m.on, heating: m.heating, level: m.level, uid: this._uid });
-    return `<div class="scene sauna-scene clickable${dark}${this._image() ? " custom" : ""}${m.heating ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.roles.heater || m.roles.temperature || "")}">${svg}</div>`;
+    const own = image && !!this._image();
+    const svg = own ? this._imageSvg(150, 80) : saunaSvg({ on: m.on, heating: m.heating, level: m.level, uid: this._uid });
+    return `<div class="scene sauna-scene clickable${dark}${own ? " custom" : ""}${m.heating ? " running" : ""}" role="button" tabindex="0" aria-label="${esc(m.name)}" data-entity="${esc(m.roles.heater || m.roles.temperature || "")}">${svg}</div>`;
   }
 
   _temp(v, unit) {
@@ -783,7 +788,7 @@ export class PoolCard extends HTMLElement {
         ? `<div class="big clickable" role="button" tabindex="0" data-entity="${esc(m.roles.temperature || m.roles.heater)}" aria-label="${esc(`${this._t("temperature")} ${this._temp(m.temp, m.unit)}`)}"><span class="val">${esc(fmtNum(m.temp, 0, this._locale()))}<small>${esc(m.unit)}</small></span><span class="lbl">${esc(this._t("sauna"))}</span></div>`
         : "";
     const bar = m.on && m.target !== null ? `<div class="sbar" role="progressbar" aria-valuenow="${Math.round(m.level * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(this._t("temperature"))}"><i style="width:${(m.level * 100).toFixed(0)}%"></i></div>` : "";
-    const parts = [`<div class="hero">${this._illustrated() ? "" : this._saunaScene(m)}<div class="info">${big}${bar}${this._saunaLines(m).join("")}</div></div>`];
+    const parts = [`<div class="hero">${!this._illustrated() || this._image() ? this._saunaScene(m, undefined, true) : ""}<div class="info">${big}${bar}${this._saunaLines(m).join("")}</div></div>`];
     const controls = this._saunaControls(m);
     if (controls) parts.push(`<div class="controls">${controls}</div>`);
     if (m.tips.length && c.show_advice !== false) parts.push(this._advice(m));

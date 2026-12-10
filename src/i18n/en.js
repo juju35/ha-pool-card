@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH setpoint",
   orp_setpoint: "ORP setpoint",
   image: "Image",
-  image_helper: "A picture of your own (/local/…, a URL) in place of the drawing; a transparent PNG keeps its shape on the lawn.",
+  image_helper: "A picture of your own (/local/…, a URL) next to the big value, in the card's body; the illustrated header keeps its drawing.",
   controller: "Controller",
   controller_name: "Controller name",
   controller_name_helper: "Title of the controller details section (its entities are listed in YAML: controller_entities).",

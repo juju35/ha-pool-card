@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH iestatījums",
   orp_setpoint: "ORP iestatījums",
   image: "Attēls",
-  image_helper: "Jūsu attēls (/local/…, URL) zīmējuma vietā; caurspīdīgs PNG saglabā savu formu uz zāliena.",
+  image_helper: "Jūsu attēls (/local/…, URL) blakus lielajai vērtībai, kartītes saturā; ilustrētā galvene saglabā savu zīmējumu.",
   controller: "Kontrolieris",
   controller_name: "Kontroliera nosaukums",
   controller_name_helper: "Kontroliera datu sadaļas virsraksts (tā entītijas norāda YAML: controller_entities).",

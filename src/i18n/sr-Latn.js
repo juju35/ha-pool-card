@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Zadata pH vrednost",
   orp_setpoint: "Zadata ORP vrednost",
   image: "Slika",
-  image_helper: "Vaša slika (/local/…, URL) umesto crteža; providni PNG zadržava svoj oblik na travnjaku.",
+  image_helper: "Vaša slika (/local/…, URL) pored velike vrednosti, u telu kartice; ilustrovano zaglavlje zadržava svoj crtež.",
   controller: "Kontroler",
   controller_name: "Naziv kontrolera",
   controller_name_helper: "Naslov odeljka sa detaljima kontrolera (njegovi entiteti se navode u YAML-u: controller_entities).",

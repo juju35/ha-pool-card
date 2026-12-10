@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH-Sollwert",
   orp_setpoint: "ORP-Sollwert",
   image: "Bild",
-  image_helper: "Ein eigenes Bild (/local/…, eine URL) anstelle der Zeichnung; ein transparentes PNG behält seine Form auf dem Rasen.",
+  image_helper: "Ein eigenes Bild (/local/…, eine URL) neben dem großen Wert im Kartenkörper; die illustrierte Kopfzeile behält ihre Zeichnung.",
   controller: "Steuerung",
   controller_name: "Name der Steuerung",
   controller_name_helper: "Titel des Abschnitts mit den Details der Steuerung (ihre Entitäten werden in YAML aufgelistet: controller_entities).",

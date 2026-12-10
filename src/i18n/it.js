@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Setpoint pH",
   orp_setpoint: "Setpoint ORP",
   image: "Immagine",
-  image_helper: "Un'immagine tua (/local/…, un URL) al posto del disegno; un PNG trasparente mantiene la sua forma sul prato.",
+  image_helper: "Un'immagine tua (/local/…, un URL) accanto al valore grande, nel corpo della scheda; l'intestazione illustrata mantiene il suo disegno.",
   controller: "Centralina",
   controller_name: "Nome della centralina",
   controller_name_helper: "Titolo della sezione dei dettagli della centralina (le sue entità si elencano in YAML: controller_entities).",

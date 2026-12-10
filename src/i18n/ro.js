@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Valoare setată pH",
   orp_setpoint: "Valoare setată ORP",
   image: "Imagine",
-  image_helper: "O imagine proprie (/local/…, un URL) în locul desenului; un PNG transparent își păstrează forma pe gazon.",
+  image_helper: "O imagine proprie (/local/…, un URL) lângă valoarea mare, în corpul cardului; antetul ilustrat își păstrează desenul.",
   controller: "Controler",
   controller_name: "Numele controlerului",
   controller_name_helper: "Titlul secțiunii cu detaliile controlerului (entitățile sale se listează în YAML: controller_entities).",

@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Consigne pH",
   orp_setpoint: "Consigne ORP",
   image: "Image",
-  image_helper: "Une image à vous (/local/…, une URL) à la place du dessin ; un PNG transparent garde sa forme sur la pelouse.",
+  image_helper: "Une image à vous (/local/…, une URL) à côté de la grande valeur, dans le corps de la carte ; l’en-tête illustré garde son dessin.",
   controller: "Contrôleur",
   controller_name: "Nom du contrôleur",
   controller_name_helper: "Titre de la section des détails du contrôleur (ses entités se listent en YAML : controller_entities).",

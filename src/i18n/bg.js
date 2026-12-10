@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Зададено pH",
   orp_setpoint: "Зададен ORP",
   image: "Изображение",
-  image_helper: "Ваше изображение (/local/…, URL) вместо рисунката; прозрачен PNG запазва формата си върху тревата.",
+  image_helper: "Ваше изображение (/local/…, URL) до голямата стойност, в тялото на картата; илюстрованото заглавие запазва рисунката си.",
   controller: "Контролер",
   controller_name: "Име на контролера",
   controller_name_helper: "Заглавие на раздела с подробности за контролера (обектите му се изброяват в YAML: controller_entities).",

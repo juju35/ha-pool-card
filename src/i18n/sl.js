@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Nastavljena vrednost pH",
   orp_setpoint: "Nastavljena vrednost ORP",
   image: "Slika",
-  image_helper: "Lastna slika (/local/…, URL) namesto risbe; prozoren PNG na trati ohrani svojo obliko.",
+  image_helper: "Lastna slika (/local/…, URL) ob veliki vrednosti, v telesu kartice; ilustrirana glava ohrani svojo risbo.",
   controller: "Krmilnik",
   controller_name: "Ime krmilnika",
   controller_name_helper: "Naslov razdelka s podrobnostmi krmilnika (njegove entitete se navedejo v YAML: controller_entities).",

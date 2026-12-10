@@ -694,20 +694,29 @@ test("the pool robot of its own is looked up again only when the registry or the
   assert.equal(pc.stateIds(base), ids);
 });
 
-test("issue #43: a picture of its own replaces the drawing, in the banner and next to the big value", () => {
-  const card = newCard({ ...spaConfig, image: "/local/hot-tub.png" });
-  const out = html(card);
-  assert.match(out, /class="scene clickable[^"]* custom[ "]/);
-  assert.match(out, /<image class="custom-image" href="\/local\/hot-tub.png"[^>]*preserveAspectRatio="xMidYMax meet"/);
-  assert.doesNotMatch(out, /class="coping"/);
-  const classic = html(newCard({ ...spaConfig, image: "/local/hot-tub.png", illustration: false }));
-  assert.match(classic, /class="custom-image"/);
-  const night = html(newCard({ ...spaConfig, image: "/local/hot-tub.png", illustration_theme: "night" }));
-  assert.match(night, /banner night/);
-  assert.match(night, /class="custom-image"/);
+test("issue #43: a picture of its own goes in the card's body, never in the banner nor on the compact mini card", () => {
+  const cfg = { ...spaConfig, image: "/local/hot-tub.png" };
+  const out = html(newCard(cfg));
+  // The banner keeps its drawn scene (the spa on its coping); the picture stands next to the big value.
+  const banner = out.slice(out.indexOf('<div class="banner'), out.indexOf('<div class="content">'));
+  assert.match(banner, /class="coping"/);
+  assert.doesNotMatch(banner, /custom-image/);
+  const hero = out.slice(out.indexOf('<div class="hero">'));
+  assert.match(hero, /^<div class="hero"><div class="scene clickable[^"]* custom[ "]/);
+  assert.match(hero, /<image class="custom-image" href="\/local\/hot-tub.png"[^>]*preserveAspectRatio="xMidYMax meet"/);
+  // Classic header and night: the picture in the body too.
+  assert.match(html(newCard({ ...cfg, illustration: false })), /class="custom-image"/);
+  assert.match(html(newCard({ ...cfg, illustration_theme: "night" })), /class="custom-image"/);
+  // The compact mini card shows no picture (banner or not); its detail view does.
+  const mini = newCard(cfg, makeHass(), pc.PoolMiniCard);
+  assert.doesNotMatch(html(mini), /class="custom-image"/);
+  assert.doesNotMatch(html(newCard({ ...cfg, illustration: false }, makeHass(), pc.PoolMiniCard)), /class="custom-image"/);
+  click(mini, { action: "zoom" });
+  assert.match(html(mini), /class="custom-image"/);
   // A quote in the path cannot break out of the attribute.
   assert.match(html(newCard({ ...spaConfig, image: '/local/a"b.png' })), /href="\/local\/a&quot;b.png"/);
   assert.doesNotMatch(html(newCard(spaConfig)), /class="custom-image"/);
+  assert.doesNotMatch(html(newCard(spaConfig)), /<div class="hero"><div class="scene/);
 });
 
 test("issue #43: the controller's pH and ORP setpoints are shown under their gauges, beside the ideal range", () => {

@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Požadované pH",
   orp_setpoint: "Požadované ORP",
   image: "Obrázok",
-  image_helper: "Vlastný obrázok (/local/…, URL) namiesto kresby; priehľadný PNG si na trávniku zachová svoj tvar.",
+  image_helper: "Vlastný obrázok (/local/…, URL) vedľa veľkej hodnoty, v tele karty; ilustrovaná hlavička si ponechá svoju kresbu.",
   controller: "Riadiaca jednotka",
   controller_name: "Názov riadiacej jednotky",
   controller_name_helper: "Názov sekcie s podrobnosťami riadiacej jednotky (jej entity sa uvádzajú v YAML: controller_entities).",

@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH-sætpunkt",
   orp_setpoint: "ORP-sætpunkt",
   image: "Billede",
-  image_helper: "Dit eget billede (/local/…, en URL) i stedet for tegningen; en gennemsigtig PNG beholder sin form på græsplænen.",
+  image_helper: "Dit eget billede (/local/…, en URL) ved siden af den store værdi i kortets indhold; den illustrerede overskrift beholder sin tegning.",
   controller: "Styring",
   controller_name: "Styringens navn",
   controller_name_helper: "Titel på afsnittet med styringens detaljer (dens enheder angives i YAML: controller_entities).",
