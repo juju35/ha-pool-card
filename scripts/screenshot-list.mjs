@@ -26,8 +26,9 @@ export const shots = [
   ...pair({ file: "card-sauna", type: "pool-card", width: 460, config: saunaConfig }),
   ...pair({ file: "mini-card-sauna", type: "pool-mini-card", width: 380, config: saunaConfig, overrides: saunaReady }),
   ...pair({ file: "card-sauna-door", type: "pool-card", width: 460, config: saunaConfig, overrides: saunaDoor }, "light"),
-  // A hot tub with a picture of its own, the setpoints of its chemistry controller under the gauges, the controller's
-  // details unfolded and extra controls (jets, blower, exterior light); its mini card with the same picture.
+  // A hot tub with the classic header and a picture of its own next to the big value, the setpoints of its chemistry
+  // controller under the gauges, the controller's details unfolded and extra controls (jets, blower, exterior light);
+  // its mini card (the compact view keeps its small drawn scene).
   ...pair({ file: "card-hot-tub", type: "pool-card", width: 460, config: hotTubConfig }),
   ...pair({ file: "mini-card-hot-tub", type: "pool-mini-card", width: 380, config: hotTubConfig }),
   // Narrow cards: the full card at 6 of 12 columns of a phone's Sections view and the mini card at 170 px.

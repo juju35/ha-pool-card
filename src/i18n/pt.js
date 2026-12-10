@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Valor-alvo de pH",
   orp_setpoint: "Valor-alvo de ORP",
   image: "Imagem",
-  image_helper: "Uma imagem sua (/local/…, um URL) junto ao valor grande, no corpo do cartão; o cabeçalho ilustrado mantém o seu desenho.",
+  image_helper: "Usada apenas sem o cabeçalho ilustrado: uma imagem sua (/local/…, um URL) em vez da cena, junto ao valor grande.",
   controller: "Controlador",
   controller_name: "Nome do controlador",
   controller_name_helper: "Título da secção de detalhes do controlador (as suas entidades indicam-se em YAML: controller_entities).",

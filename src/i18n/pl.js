@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Wartość zadana pH",
   orp_setpoint: "Wartość zadana ORP",
   image: "Obraz",
-  image_helper: "Własny obraz (/local/…, adres URL) obok dużej wartości, w treści karty; ilustrowany nagłówek zachowuje swój rysunek.",
+  image_helper: "Używany tylko bez ilustrowanego nagłówka: własny obraz (/local/…, adres URL) zamiast sceny, obok dużej wartości.",
   controller: "Sterownik",
   controller_name: "Nazwa sterownika",
   controller_name_helper: "Tytuł sekcji szczegółów sterownika (jego encje podaje się w YAML: controller_entities).",

@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "pH alapjel",
   orp_setpoint: "ORP alapjel",
   image: "Kép",
-  image_helper: "Saját kép (/local/…, URL) a nagy érték mellett, a kártya törzsében; az illusztrált fejléc megtartja a rajzát.",
+  image_helper: "Csak illusztrált fejléc nélkül használatos: saját kép (/local/…, URL) a jelenet helyett, a nagy érték mellett.",
   controller: "Vezérlő",
   controller_name: "A vezérlő neve",
   controller_name_helper: "A vezérlő részleteit tartalmazó szakasz címe (entitásai YAML-ben adhatók meg: controller_entities).",

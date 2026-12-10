@@ -124,7 +124,8 @@ export const poolConfig = {
 };
 export const spaConfig = { device: "Garden spa" };
 export const saunaConfig = { device: "Sauna" };
-// The hot tub of the screenshots: a picture of its own next to the big value (a transparent drawing of a hot tub
+// The hot tub of the screenshots, with the classic header: a picture of its own next to the big value (`image` is
+// used only with `illustration: false`; a transparent drawing of a hot tub
 // seen from the side, inlined), the controller's pH and ORP setpoints, its details unfolded and the extra controls.
 const tub = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
 <ellipse cx="80" cy="104" rx="70" ry="5" fill="#000" opacity=".18"/>
@@ -140,6 +141,7 @@ export const tubImage = `data:image/svg+xml,${encodeURIComponent(tub)}`;
 export const hotTubConfig = {
   title: "Hot tub",
   kind: "spa",
+  illustration: false,
   image: tubImage,
   water_temperature: "sensor.jacuzzi_temperature",
   heat_pump: "climate.jacuzzi",

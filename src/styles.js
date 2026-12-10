@@ -16,7 +16,7 @@ export const BASE_STYLE = `
   .icon { width: 18px; height: 18px; fill: currentColor; flex: none; }
   ha-icon.icon { display: inline-flex; --mdc-icon-size: 18px; }
   .row .k ha-icon.icon, .tile .k ha-icon.icon { --mdc-icon-size: 16px; }
-  /* image: the user's own picture in the card's body, whole and standing on the scene's bottom edge. */
+  /* image (illustration: false only): the user's own picture next to the big value, whole, on the scene's bottom edge. */
   .scene.custom svg { overflow: hidden; }
   .muted { color: var(--secondary-text-color); }
   .clickable { cursor: pointer; }

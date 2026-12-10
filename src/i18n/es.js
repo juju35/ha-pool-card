@@ -142,7 +142,7 @@ export default {
   ph_setpoint: "Consigna de pH",
   orp_setpoint: "Consigna de ORP",
   image: "Imagen",
-  image_helper: "Una imagen propia (/local/…, una URL) junto al valor grande, en el cuerpo de la tarjeta; la cabecera ilustrada conserva su dibujo.",
+  image_helper: "Solo se usa sin la cabecera ilustrada: una imagen propia (/local/…, una URL) en lugar de la escena, junto al valor grande.",
   controller: "Controlador",
   controller_name: "Nombre del controlador",
   controller_name_helper: "Título de la sección de detalles del controlador (sus entidades se indican en YAML: controller_entities).",

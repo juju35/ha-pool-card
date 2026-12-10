@@ -41,7 +41,7 @@ The cards work on top of the integrations you already use — [iopool](https://g
 - Illustrated header (90 px on both cards): the pool seen from above on its lawn, the title and subtitle on the grass at its left, a strip of coping stones along the bottom; it switches to night with a dark Home Assistant theme, day with a light one (`illustration_theme` forces day or night), and `illustration: false` brings back the classic header with the scene next to the big value
 - Animated scene of the pool (or of the round spa) on its deck: the water ripples and a current crosses it while the pump filters, bubbles rise in a spa, the heat pump spins its fan and its flame flickers while it heats, the underwater light glows in its color, the roller cover unrolls and rolls back; the water turns teal on a critical value and green when the disinfection is too low (see [Animations](#animations))
 - Header icon (pool or spa) in a round badge colored with the state (red or amber when the water needs care, blue while the filtration, the heating, the cover or the light is on, grey at rest), and a status pill on the title line: **Water OK**, **Check the water**, **Action needed**; its dot blinks while something runs
-- **Your own picture** (`image`): a picture of your pool, spa or hot tub (`/local/…` or a URL) next to the big value, in the card's body (full card and the mini card's detail view), whole and standing on the bottom edge — a transparent PNG works with light and dark themes. It does not replace the illustrated header, which keeps its drawn scene
+- **Your own picture** (`image`, used only with `illustration: false`): a picture of your pool, spa or hot tub (`/local/…` or a URL) in place of the drawn scene next to the big value (full card and the mini card's detail view), whole and standing on the bottom edge — a transparent PNG works with light and dark themes. With the illustrated header it is ignored: the banner keeps its drawn scene
 - Big water temperature with the air temperature, heating and cover state next to the scene
 - Colored gauges for water temperature, pH, ORP, free chlorine, salt and TDS: the ideal range in green, a warning margin in orange, critical beyond it in red (cold water in blue), the value marked on it, the ideal range written under it; all ranges configurable (`ranges`), in the unit of each sensor (°C or °F, g/L or ppm). The **setpoints of a chemistry controller** (`ph_setpoint`, `orp_setpoint`: a Bayrol, a dosing station…) add a tick on the gauge and *Target 820 mV* beside the ideal range
 - Advice for every value out of its range (pH too high: add pH minus…) and for equipment running without water flow (heat pump heating or electrolyser on while the pump is stopped)
@@ -185,12 +185,13 @@ collapsed:
 language: fr
 ```
 
-A spa run by one integration (SmartTub here) with its water chemistry measured by an external controller (Bayrol): a picture of its own next to the big value, the controller's setpoints under the gauges, its details in a section of their own, and the extra jets, blower and lights:
+A spa run by one integration (SmartTub here) with its water chemistry measured by an external controller (Bayrol): a picture of its own next to the big value (classic header), the controller's setpoints under the gauges, its details in a section of their own, and the extra jets, blower and lights:
 
 ```yaml
 type: custom:pool-card
 title: Hot tub
 kind: spa
+illustration: false
 image: /local/hot-tub.png
 water_temperature: sensor.hot_tub_water_temperature
 heat_pump: climate.hot_tub
@@ -275,7 +276,7 @@ target_temperature: 85
 | `energy` | both | Discovered | Cumulative energy of the pool (a `sensor` in Wh, kWh or MWh): its total consumption, shown in the filtration section |
 | `ranges` | both | See below | Ideal ranges: `<measure>_min` and `<measure>_max` for `water_temperature`, `ph`, `orp`, `chlorine`, `salt` and `tds`, in the unit of the sensor |
 | `illustration` | both | `true` | Illustrated header: the pool seen from above on its lawn, with the coping stones at the bottom (90 px, also on the mini card). `false` keeps the classic header, the scene next to the big value |
-| `image` | both | — | Your own picture (`/local/hot-tub.png`, a URL) next to the big value, in the card's body: full card and the mini card's detail view (not the compact mini card). Fitted whole (its aspect ratio kept) and standing on the bottom edge; a transparent PNG works with light and dark themes. It **does not replace the illustrated header** (90 px banner), which always keeps its drawn scene; with `illustration: false` it takes the place of the scene next to the big value |
+| `image` | both | — | Your own picture (`/local/hot-tub.png`, a URL), **used only with `illustration: false`**: it takes the place of the drawn scene next to the big value (full card and the mini card's detail view; the compact mini card keeps its small drawing). Fitted whole (its aspect ratio kept) and standing on the bottom edge; a transparent PNG works with light and dark themes. With the illustrated header (the default) it is ignored and the banner keeps its drawn scene |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (filtration state and time of the day) |
@@ -420,7 +421,7 @@ Spa built with ESPHome, every entity found from its device (temperature, pH, fre
 
 ### Hot tub with a picture of its own and a chemistry controller
 
-A hot tub (SmartTub style) with its chemistry measured by an external controller (Bayrol style): its own picture next to the big value (`image`; the banner keeps its drawing, the compact mini card shows none), the controller's pH and ORP setpoints under the gauges, the controller's details unfolded, and extra controls for the second jet pump, the blower and the exterior light:
+A hot tub (SmartTub style) with its chemistry measured by an external controller (Bayrol style), with the classic header: its own picture in place of the scene next to the big value (`image` with `illustration: false`), the controller's pH and ORP setpoints under the gauges, the controller's details unfolded, and extra controls for the second jet pump, the blower and the exterior light:
 
 | | Card | Mini card |
 |---|---|---|

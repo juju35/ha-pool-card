@@ -540,9 +540,9 @@ export class PoolCard extends HTMLElement {
     return this._config.illustration !== false;
   }
 
-  // `image`: a picture of your own (`/local/…`, a URL) in the card's body, next to the big value, in place of the
-  // drawing there; fitted whole in the scene's box and standing on its bottom edge. The illustrated banner always keeps
-  // the drawn scene, and the compact mini card shows no picture.
+  // `image`: a picture of your own (`/local/…`, a URL) next to the big value, in place of the drawn scene, used only
+  // with `illustration: false` (the illustrated banner keeps its drawing, the compact mini card its small scene);
+  // fitted whole in the scene's box and standing on its bottom edge.
   _image() {
     const img = this._config.image;
     return typeof img === "string" && img.trim() ? img.trim() : "";
@@ -670,8 +670,7 @@ export class PoolCard extends HTMLElement {
     const big = w
       ? `<div class="big clickable" role="button" tabindex="0" data-entity="${esc(w.entity)}" aria-label="${esc(`${this._t("water_temperature")} ${this._value(w).v} ${w.unit}`)}"><span class="val">${esc(this._value(w).v)}<small>${esc(w.unit)}</small></span><span class="lbl">${esc(this._t("water"))}</span></div>`
       : "";
-    const scene = !this._illustrated() || this._image() ? this._sceneHtml(m, undefined, true) : "";
-    return `<div class="hero">${scene}<div class="info">${big}${lines.join("")}</div></div>`;
+    return `<div class="hero">${this._illustrated() ? "" : this._sceneHtml(m, undefined, true)}<div class="info">${big}${lines.join("")}</div></div>`;
   }
 
   // Control buttons of the equipment that can be switched: pump, light, heat pump, cover, electrolyser.
@@ -788,7 +787,7 @@ export class PoolCard extends HTMLElement {
         ? `<div class="big clickable" role="button" tabindex="0" data-entity="${esc(m.roles.temperature || m.roles.heater)}" aria-label="${esc(`${this._t("temperature")} ${this._temp(m.temp, m.unit)}`)}"><span class="val">${esc(fmtNum(m.temp, 0, this._locale()))}<small>${esc(m.unit)}</small></span><span class="lbl">${esc(this._t("sauna"))}</span></div>`
         : "";
     const bar = m.on && m.target !== null ? `<div class="sbar" role="progressbar" aria-valuenow="${Math.round(m.level * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(this._t("temperature"))}"><i style="width:${(m.level * 100).toFixed(0)}%"></i></div>` : "";
-    const parts = [`<div class="hero">${!this._illustrated() || this._image() ? this._saunaScene(m, undefined, true) : ""}<div class="info">${big}${bar}${this._saunaLines(m).join("")}</div></div>`];
+    const parts = [`<div class="hero">${this._illustrated() ? "" : this._saunaScene(m, undefined, true)}<div class="info">${big}${bar}${this._saunaLines(m).join("")}</div></div>`];
     const controls = this._saunaControls(m);
     if (controls) parts.push(`<div class="controls">${controls}</div>`);
     if (m.tips.length && c.show_advice !== false) parts.push(this._advice(m));
