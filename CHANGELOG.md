@@ -11,6 +11,12 @@
 ### Fixes
 - No filled button any more (ha-* charter, as Cover Card): every button — equipment, extra controls, speeds, robot, target − / +, the mini card's round buttons and the confirmation popup's — is an outline on a see-through face, tinted with the accent on hover; the active one has its outline, icon and text in the accent colour. Same size as before.
 
+## 1.6.7 - 2026-12-10
+
+### Fixes
+- Status pill: placed again whenever the card's width changes, even by a fraction of a pixel. The width was rounded, so a card crossing a CSS breakpoint by a quarter of a pixel kept the old placement, the title cut beside the label.
+- Status pill: a title or a label cut by less than a pixel is now seen — their whole widths are measured from their text (fractional), not from the whole-pixel scroll and client widths.
+
 ## 1.6.6 - 2026-11-27
 
 ### Fixes
