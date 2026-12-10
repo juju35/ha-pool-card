@@ -29,6 +29,9 @@ export const ENTITY_DOMAINS = {
   energy: ["sensor"],
 };
 
+// Options with a helper text under their field.
+export const HELPERS = { device: "device_helper", zoom: "zoom_helper", invert_cover: "invert_cover_helper", image: "image_helper", controller_name: "controller_name_helper" };
+
 export class PoolEditorBase extends HTMLElement {
   static get toggles() {
     return [];
@@ -93,8 +96,6 @@ export class PoolEditorBase extends HTMLElement {
     const toggles = this.constructor.toggles;
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => this._label(s.name);
-      this._form.computeHelper = (s) => (s.name === "device" ? t(this._hass, this._config, "device_helper") : s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : s.name === "invert_cover" ? t(this._hass, this._config, "invert_cover_helper") : s.name === "image" ? t(this._hass, this._config, "image_helper") : s.name === "controller_name" ? t(this._hass, this._config, "controller_name_helper") : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
@@ -120,10 +121,16 @@ export class PoolEditorBase extends HTMLElement {
       this._dataFor = this._config;
       this._form.data = data;
     }
-    const l = lang(this._hass, this._config);
-    if (this._schemaLang !== l) {
-      this._schemaLang = l;
-      this._form.schema = this._schema();
+    // The schema carries translated titles and choices: it is set again when they change too, e.g. once the language's
+    // translations have loaded after a first render in English, with new label and helper functions so that the field
+    // names and helpers are translated again as well.
+    const schema = this._schema();
+    const schemaKey = JSON.stringify([lang(this._hass, this._config), schema]);
+    if (schemaKey !== this._schemaKey) {
+      this._schemaKey = schemaKey;
+      this._form.computeLabel = (s) => this._label(s.name);
+      this._form.computeHelper = (s) => (HELPERS[s.name] ? t(this._hass, this._config, HELPERS[s.name]) : undefined);
+      this._form.schema = schema;
     }
   }
 }

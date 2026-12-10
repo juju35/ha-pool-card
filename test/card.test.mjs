@@ -808,3 +808,33 @@ test("charter: no filled button — an outline on a see-through face, at rest an
     assert.match(css, /\.btn\.on \{ border-color: color-mix\(in srgb, var\(--pc-accent\) 60%, transparent\); color: color-mix\(in srgb, var\(--pc-accent\) 40%/);
   }
 });
+
+test("visual editor: schema, labels and helpers set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...pc.STRINGS.fr };
+  for (const k of Object.keys(fr)) pc.STRINGS.fr[k] = pc.STRINGS.en[k];
+  try {
+    const ed = new pc.PoolCardEditor();
+    const config = { type: "custom:pool-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed.children[0];
+    const [schema, label, helper] = [form.schema, form.computeLabel, form.computeHelper];
+    assert.equal(label({ name: "image" }), pc.STRINGS.en.image);
+    assert.equal(helper({ name: "image" }), pc.STRINGS.en.image_helper);
+    Object.assign(pc.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.lang_auto)));
+    assert.equal(form.computeLabel({ name: "controller_name" }), fr.controller_name);
+    assert.equal(form.computeHelper({ name: "image" }), fr.image_helper);
+    // Nothing changed: the schema is not set again.
+    const kept = form.schema;
+    ed.setConfig(config);
+    assert.equal(form.schema, kept);
+  } finally {
+    Object.assign(pc.STRINGS.fr, fr);
+  }
+});

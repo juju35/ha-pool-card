@@ -9,6 +9,7 @@
 - **Extra controls** (`extra_controls`): more equipment buttons in the same style as the others (a second jet pump, a blower, interior and exterior lights…), switched on and off, or pressed for a `button` or a `script` ([#43](https://github.com/juju35/ha-pool-card/issues/43)).
 
 ### Fixes
+- Translations: a card created off the page (a masonry view, a view kept in cache, a cold start of the iOS app) is redrawn in its language once the language file is in, not only the cards already on the page; a language file that fails to load is fetched again (after 1, 2, 4, 8 and 16 s), and the language picked in Home Assistant is fetched before the cards are defined. The visual editor's labels and helpers are translated again once the file is in.
 - No filled button any more (ha-* charter, as Cover Card): every button — equipment, extra controls, speeds, robot, target − / +, the mini card's round buttons and the confirmation popup's — is an outline on a see-through face, tinted with the accent on hover; the active one has its outline, icon and text in the accent colour. Same size as before.
 
 ## 1.6.7 - 2026-12-10
