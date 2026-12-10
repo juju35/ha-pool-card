@@ -49,16 +49,17 @@ export const BASE_STYLE = `
   :host([hide-subtitle]) .sub { display: none; }
   .sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--pc-warn) 50%, var(--primary-text-color)); }
-  /* Buttons as on the other ha-* cards: never filled, a light tint; the icon takes the accent color when on. */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; min-width: 0; color: var(--primary-text-color);
-         background: var(--secondary-background-color, rgba(127,127,127,.12)); }
+  /* No filled button (ha-* charter, as ha-cover-card): an outline on a see-through face, a light accent tint on hover;
+     the active one has its outline, icon and text in the accent color. The padding is 1 px less than before the outline,
+     so the buttons keep their size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
+         color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn .icon { color: var(--secondary-text-color); }
-  .btn.on { background: color-mix(in srgb, var(--pc-accent) 16%, transparent); color: var(--pc-accent-text); }
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--pc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--pc-accent) 40%, transparent); }
+  .btn.on { border-color: color-mix(in srgb, var(--pc-accent) 60%, transparent); color: color-mix(in srgb, var(--pc-accent) 40%, var(--primary-text-color, #212121)); }
   .btn.on .icon { color: var(--pc-accent); }
-  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--pc-accent) 12%, var(--secondary-background-color, rgba(127,127,127,.12))); }
-  .btn.on:not(:disabled):hover { background: color-mix(in srgb, var(--pc-accent) 24%, transparent); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; }
   .btn.small { width: 28px; height: 28px; padding: 0; border-radius: 50%; flex: none; }
@@ -76,7 +77,6 @@ export const BASE_STYLE = `
   .robot-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .robot-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .robot-body { display: flex; flex-direction: column; gap: 10px; }
-  .robot-row .btn { background: var(--card-background-color, #fff); }
   .btn.small .icon { width: 16px; height: 16px; }
   .zoom { all: unset; flex: none; cursor: pointer; width: 24px; height: 24px; margin: -2px -4px -2px 0; border-radius: 50%;
           display: grid; place-items: center; color: var(--secondary-text-color); }
@@ -278,7 +278,7 @@ export const FULL_STYLE = `
   .row .pct { font-size: 12px; color: var(--secondary-text-color); min-width: 3ch; text-align: right; }
   .row.runtime .bar { flex: 1 1 80px; }
   .speeds { display: flex; flex-wrap: wrap; gap: 6px; }
-  .speeds .btn { padding: 4px 12px; font-size: 12px; }
+  .speeds .btn { padding: 3px 11px; font-size: 12px; }
   .note { font-size: 11px; color: var(--secondary-text-color); }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; min-width: 0;

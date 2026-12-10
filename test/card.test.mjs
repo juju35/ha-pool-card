@@ -788,3 +788,23 @@ test("issue #43: a change of a listed entity redraws the card, and the editors o
     assert.doesNotMatch(names, /controller_entities|extra_controls/);
   }
 });
+
+test("charter: no filled button — an outline on a see-through face, at rest and active, on every card and in the popup", () => {
+  const cards = [newCard(hotTubConfig), newCard(hotTubConfig, makeHass(), pc.PoolMiniCard), newCard(poolConfig)];
+  const popup = newCard(poolConfig);
+  click(popup, { action: "pump", entity: "switch.pompe_piscine" });
+  assert.match(html(popup), /data-action="confirm_cancel"/);
+  cards.push(popup);
+  for (const card of cards) {
+    const css = html(card).match(/<style>([\s\S]*?)<\/style>/)[1];
+    // Every rule that styles a button (outside of hover) leaves its face see-through.
+    for (const [, sel, body] of css.matchAll(/([^{}]*\.btn[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    const btn = css.match(/\.btn \{([^}]*)\}/)[1];
+    assert.match(btn, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+    assert.match(css, /\.btn\.on \{ border-color: color-mix\(in srgb, var\(--pc-accent\) 60%, transparent\); color: color-mix\(in srgb, var\(--pc-accent\) 40%/);
+  }
+});
