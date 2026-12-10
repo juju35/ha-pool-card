@@ -13,6 +13,20 @@ import { rcMorph } from "./in-place-redraw.js";
 
 export let pcUid = 0;
 
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+export const pcTextWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
+
 // Home Assistant dialogs (more-info opened from the card): a click there is not a click elsewhere on the page.
 export const DIALOG_TAGS = new Set(["HA-MORE-INFO-DIALOG", "HA-DIALOG", "DIALOG"]);
 export const isOutside = (card, ev) => {
@@ -174,7 +188,8 @@ export class PoolCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === "function") {
       this._resize ??= new ResizeObserver((entries) => {
-        const w = Math.round(entries.at(-1).contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        const w = entries.at(-1).contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
@@ -210,13 +225,11 @@ export class PoolCard extends HTMLElement {
       const fits = () => {
         let title = 0;
         if (name && getComputedStyle(name).display !== "none") {
-          const range = document.createRange();
-          range.selectNodeContents(name);
           const cs = getComputedStyle(name);
-          title = Math.max(name.scrollWidth, range.getBoundingClientRect().width) + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0) +
+          title = pcTextWidth(name) + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0) +
             (parseFloat(getComputedStyle(row).columnGap) || 0);
         }
-        return title + chip.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.5;
+        return title + chip.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.05;
       };
       if (fits()) continue;
       t.classList.add("below");
@@ -227,7 +240,7 @@ export class PoolCard extends HTMLElement {
       const bb = banner?.getBoundingClientRect();
       const ground = banner ? parseFloat(getComputedStyle(banner).getPropertyValue("--pc-g")) || 0 : 0;
       const tall = !!bb && (tb.top < bb.top - 0.5 || tb.bottom > bb.bottom - ground + 0.5);
-      if (!tall && !(text && text.scrollWidth > text.clientWidth + 0.5)) continue;
+      if (!tall && !(text && pcTextWidth(text) > text.getBoundingClientRect().width + 0.05)) continue;
       t.classList.add("dot-only");
       t.classList.remove("below");
       if (!fits()) t.classList.add("below");
