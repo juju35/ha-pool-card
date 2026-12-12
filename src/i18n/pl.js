@@ -139,4 +139,11 @@ export default {
   session_left: "Sesja · zostało {time}",
   door_open: "Drzwi otwarte",
   door_open_heating: "Drzwi są otwarte podczas nagrzewania sauny: zamknij je, aby zatrzymać ciepło.",
+  ph_setpoint: "Wartość zadana pH",
+  orp_setpoint: "Wartość zadana ORP",
+  image: "Obraz",
+  image_helper: "Używany tylko bez ilustrowanego nagłówka: własny obraz (/local/…, adres URL) zamiast sceny, obok dużej wartości.",
+  controller: "Sterownik",
+  controller_name: "Nazwa sterownika",
+  controller_name_helper: "Tytuł sekcji szczegółów sterownika (jego encje podaje się w YAML: controller_entities).",
 };

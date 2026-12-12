@@ -139,4 +139,11 @@ export default {
   session_left: "Szaunázás · még {time}",
   door_open: "Nyitott ajtó",
   door_open_heating: "Az ajtó nyitva van, miközben a szauna fűt: csukja be, hogy bent maradjon a meleg.",
+  ph_setpoint: "pH alapjel",
+  orp_setpoint: "ORP alapjel",
+  image: "Kép",
+  image_helper: "Csak illusztrált fejléc nélkül használatos: saját kép (/local/…, URL) a jelenet helyett, a nagy érték mellett.",
+  controller: "Vezérlő",
+  controller_name: "A vezérlő neve",
+  controller_name_helper: "A vezérlő részleteit tartalmazó szakasz címe (entitásai YAML-ben adhatók meg: controller_entities).",
 };

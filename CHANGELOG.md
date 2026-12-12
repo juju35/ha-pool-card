@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 - 2026-12-10
+
+### Features
+- **Your own picture** (`image`, used only with `illustration: false`): a picture of the pool, the spa or the hot tub (`/local/…`, a URL) in place of the drawn scene next to the big value (full card and the mini card's detail view), fitted whole and standing on the bottom edge (a transparent PNG works with light and dark themes). With the illustrated header it is ignored: the banner keeps its drawn scene ([#43](https://github.com/juju35/ha-pool-card/issues/43)).
+- **Chemistry setpoints** (`ph_setpoint`, `orp_setpoint`): the setpoints of an external controller (a Bayrol, a dosing station…) add a tick on the pH and ORP gauges and *Target 820 mV* beside the ideal range, which stays ([#43](https://github.com/juju35/ha-pool-card/issues/43)).
+- **Controller details** (`controller_name`, `controller_entities`): a section of its own, folded by default, listing the read-only entities of an external controller (connection, flow, filtration input, dosing rates…): a binary sensor as a pill in its state's colour, any other entity as its value; a click opens its history ([#43](https://github.com/juju35/ha-pool-card/issues/43)).
+- **Extra controls** (`extra_controls`): more equipment buttons in the same style as the others (a second jet pump, a blower, interior and exterior lights…), switched on and off, or pressed for a `button` or a `script` ([#43](https://github.com/juju35/ha-pool-card/issues/43)).
+
+### Fixes
+- Translations: a card created off the page (a masonry view, a view kept in cache, a cold start of the iOS app) is redrawn in its language once the language file is in, not only the cards already on the page; a language file that fails to load is fetched again (after 1, 2, 4, 8 and 16 s), and the language picked in Home Assistant is fetched before the cards are defined. The visual editor's labels and helpers are translated again once the file is in.
+- No filled button any more (ha-* charter, as Cover Card): every button — equipment, extra controls, speeds, robot, target − / +, the mini card's round buttons and the confirmation popup's — is an outline on a see-through face, tinted with the accent on hover; the active one has its outline, icon and text in the accent colour. Same size as before.
+
 ## 1.6.7 - 2026-12-10
 
 ### Fixes

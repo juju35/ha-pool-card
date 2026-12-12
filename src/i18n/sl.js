@@ -139,4 +139,11 @@ export default {
   session_left: "Seansa · še {time}",
   door_open: "Odprta vrata",
   door_open_heating: "Vrata so odprta, medtem ko se savna segreva: zaprite jih, da ostane toplota v njej.",
+  ph_setpoint: "Nastavljena vrednost pH",
+  orp_setpoint: "Nastavljena vrednost ORP",
+  image: "Slika",
+  image_helper: "Uporablja se le brez ilustrirane glave: lastna slika (/local/…, URL) namesto prizora ob veliki vrednosti.",
+  controller: "Krmilnik",
+  controller_name: "Ime krmilnika",
+  controller_name_helper: "Naslov razdelka s podrobnostmi krmilnika (njegove entitete se navedejo v YAML: controller_entities).",
 };

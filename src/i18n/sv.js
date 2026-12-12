@@ -139,4 +139,11 @@ export default {
   session_left: "Bad · {time} kvar",
   door_open: "Dörr öppen",
   door_open_heating: "Dörren är öppen medan bastun värms: stäng den för att hålla kvar värmen.",
+  ph_setpoint: "pH-börvärde",
+  orp_setpoint: "ORP-börvärde",
+  image: "Bild",
+  image_helper: "Används bara utan den illustrerade rubriken: en egen bild (/local/…, en URL) i stället för scenen bredvid det stora värdet.",
+  controller: "Styrenhet",
+  controller_name: "Styrenhetens namn",
+  controller_name_helper: "Rubrik för avsnittet med styrenhetens detaljer (dess entiteter anges i YAML: controller_entities).",
 };

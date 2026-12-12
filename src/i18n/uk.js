@@ -139,4 +139,11 @@ export default {
   session_left: "Сеанс · залишилось {time}",
   door_open: "Двері відчинені",
   door_open_heating: "Двері відчинені під час нагрівання сауни: зачиніть їх, щоб зберегти тепло.",
+  ph_setpoint: "Уставка pH",
+  orp_setpoint: "Уставка ORP",
+  image: "Зображення",
+  image_helper: "Використовується лише без ілюстрованого заголовка: ваше зображення (/local/…, URL) замість сцени поруч із великим значенням.",
+  controller: "Контролер",
+  controller_name: "Назва контролера",
+  controller_name_helper: "Заголовок розділу з даними контролера (його об’єкти перелічуються в YAML: controller_entities).",
 };

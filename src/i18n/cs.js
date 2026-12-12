@@ -139,4 +139,11 @@ export default {
   session_left: "Saunování · ještě {time}",
   door_open: "Otevřené dveře",
   door_open_heating: "Dveře jsou otevřené, zatímco se sauna ohřívá: zavřete je, aby se teplo udrželo.",
+  ph_setpoint: "Požadované pH",
+  orp_setpoint: "Požadované ORP",
+  image: "Obrázek",
+  image_helper: "Používá se jen bez ilustrovaného záhlaví: vlastní obrázek (/local/…, URL) místo scény vedle velké hodnoty.",
+  controller: "Řídicí jednotka",
+  controller_name: "Název řídicí jednotky",
+  controller_name_helper: "Název sekce s podrobnostmi řídicí jednotky (její entity se uvádějí v YAML: controller_entities).",
 };

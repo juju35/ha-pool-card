@@ -139,4 +139,11 @@ export default {
   session_left: "Séance · {time} restantes",
   door_open: "Porte ouverte",
   door_open_heating: "La porte est ouverte pendant la chauffe : fermez-la pour garder la chaleur.",
+  ph_setpoint: "Consigne pH",
+  orp_setpoint: "Consigne ORP",
+  image: "Image",
+  image_helper: "Utilisée seulement sans en-tête illustré : une image à vous (/local/…, une URL) à la place de la scène, à côté de la grande valeur.",
+  controller: "Contrôleur",
+  controller_name: "Nom du contrôleur",
+  controller_name_helper: "Titre de la section des détails du contrôleur (ses entités se listent en YAML : controller_entities).",
 };

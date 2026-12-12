@@ -139,4 +139,11 @@ export default {
   session_left: "Sessie · nog {time}",
   door_open: "Deur open",
   door_open_heating: "De deur staat open terwijl de sauna opwarmt: sluit hem om de warmte binnen te houden.",
+  ph_setpoint: "pH-instelwaarde",
+  orp_setpoint: "ORP-instelwaarde",
+  image: "Afbeelding",
+  image_helper: "Alleen gebruikt zonder geïllustreerde koptekst: een eigen afbeelding (/local/…, een URL) in plaats van de scène, naast de grote waarde.",
+  controller: "Regelaar",
+  controller_name: "Naam van de regelaar",
+  controller_name_helper: "Titel van de sectie met de details van de regelaar (de entiteiten staan in YAML: controller_entities).",
 };

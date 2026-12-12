@@ -139,4 +139,11 @@ export default {
   session_left: "Seansa · još {time}",
   door_open: "Vrata otvorena",
   door_open_heating: "Vrata su otvorena dok se sauna zagreva: zatvorite ih da zadržite toplotu.",
+  ph_setpoint: "Zadata pH vrednost",
+  orp_setpoint: "Zadata ORP vrednost",
+  image: "Slika",
+  image_helper: "Koristi se samo bez ilustrovanog zaglavlja: vaša slika (/local/…, URL) umesto scene, pored velike vrednosti.",
+  controller: "Kontroler",
+  controller_name: "Naziv kontrolera",
+  controller_name_helper: "Naslov odeljka sa detaljima kontrolera (njegovi entiteti se navode u YAML-u: controller_entities).",
 };

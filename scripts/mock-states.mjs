@@ -88,6 +88,28 @@ entity("binary_sensor.sauna_porte", "sauna", "huum", "off", { device_class: "doo
 entity("sensor.sauna_pret_dans", "sauna", "huum", "18", { device_class: "duration", unit_of_measurement: "min", friendly_name: "Sauna Time to temperature" }, { original_name: "Time to temperature" });
 entity("sensor.sauna_seance", "sauna", "huum", "0", { device_class: "duration", unit_of_measurement: "min", friendly_name: "Sauna Session time left" }, { original_name: "Session time left" });
 
+// Hot tub (SmartTub style: temperature, heater, circulation, jets, blower and lights) with its water chemistry measured
+// by a separate controller (Bayrol style: pH, ORP, their setpoints, connection, flow, filtration input and dosing).
+// Helpers outside any device, so that the discovery of the other captures is unchanged: the hot tub's captures set them.
+entity("sensor.jacuzzi_temperature", null, "smarttub", "38.5", { device_class: "temperature", unit_of_measurement: "°C", friendly_name: "Hot tub Water temperature" });
+entity("climate.jacuzzi", null, "smarttub", "heat", { hvac_modes: ["heat"], hvac_action: "idle", current_temperature: 38.5, temperature: 38.5, target_temp_step: 0.5, min_temp: 26, max_temp: 40, friendly_name: "Hot tub" });
+entity("switch.jacuzzi_circulation", null, "smarttub", "on", { friendly_name: "Hot tub Circulation pump" });
+entity("sensor.jacuzzi_filtration", null, "smarttub", "150", { unit_of_measurement: "min", friendly_name: "Hot tub Filtration today" });
+entity("switch.jacuzzi_jets_1", null, "smarttub", "on", { friendly_name: "Hot tub Jets 1" });
+entity("switch.jacuzzi_jets_2", null, "smarttub", "off", { friendly_name: "Hot tub Jets 2" });
+entity("switch.jacuzzi_soufflerie", null, "smarttub", "off", { friendly_name: "Hot tub Blower" });
+entity("light.jacuzzi_interieur", null, "smarttub", "on", { supported_color_modes: ["rgb"], rgb_color: [80, 170, 255], friendly_name: "Hot tub Interior light" });
+entity("light.jacuzzi_exterieur", null, "smarttub", "off", { friendly_name: "Hot tub Exterior light" });
+entity("sensor.bayrol_ph", null, "bayrol", "7.3", { device_class: "ph", friendly_name: "Controller pH" });
+entity("sensor.bayrol_redox", null, "bayrol", "832", { unit_of_measurement: "mV", friendly_name: "Controller ORP" });
+entity("number.bayrol_consigne_ph", null, "bayrol", "7.2", { min: 6.5, max: 8, step: 0.1, friendly_name: "Controller pH setpoint" });
+entity("number.bayrol_consigne_redox", null, "bayrol", "820", { min: 500, max: 900, step: 10, unit_of_measurement: "mV", friendly_name: "Controller ORP setpoint" });
+entity("binary_sensor.bayrol_connexion", null, "bayrol", "on", { device_class: "connectivity", friendly_name: "Controller Connection" });
+entity("binary_sensor.bayrol_debit", null, "bayrol", "on", { device_class: "running", friendly_name: "Controller Flow" });
+entity("binary_sensor.bayrol_entree_filtration", null, "bayrol", "on", { device_class: "running", friendly_name: "Controller Filtration input" });
+entity("sensor.bayrol_dosage_ph", null, "bayrol", "12", { unit_of_measurement: "%", friendly_name: "Controller pH-minus dosing" });
+entity("sensor.bayrol_dosage_chlore", null, "bayrol", "35", { unit_of_measurement: "%", friendly_name: "Controller Chlorine dosing" });
+
 // The pool card of the screenshots: the iopool device, and its equipment set one by one.
 export const poolConfig = {
   device: "Pool",
@@ -102,6 +124,51 @@ export const poolConfig = {
 };
 export const spaConfig = { device: "Garden spa" };
 export const saunaConfig = { device: "Sauna" };
+// The hot tub of the screenshots, with the classic header: a picture of its own next to the big value (`image` is
+// used only with `illustration: false`; a transparent drawing of a hot tub
+// seen from the side, inlined), the controller's pH and ORP setpoints, its details unfolded and the extra controls.
+const tub = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+<ellipse cx="80" cy="104" rx="70" ry="5" fill="#000" opacity=".18"/>
+<path d="M14 40h132v56a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#8a5a36"/>
+<path d="M14 40h132v8H14z" fill="#6d4427"/>
+<g stroke="#6d4427" stroke-width="2">${Array.from({ length: 11 }, (_, i) => `<path d="M${26 + i * 11} 50v52"/>`).join("")}</g>
+<path d="M8 30a6 6 0 0 1 6-6h132a6 6 0 0 1 6 6v10H8z" fill="#d9d4cc"/>
+<path d="M20 28c0-2 2-3 4-3h112c2 0 4 1 4 3v6H20z" fill="#2f9fd8"/>
+<path d="M28 30q8-3 16 0t16 0t16 0t16 0t16 0t16 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+<g fill="none" stroke="#c9d6df" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M52 20c-4-5 4-8 0-13"/><path d="M80 18c-4-5 4-8 0-13"/><path d="M108 20c-4-5 4-8 0-13"/></g>
+</svg>`;
+export const tubImage = `data:image/svg+xml,${encodeURIComponent(tub)}`;
+export const hotTubConfig = {
+  title: "Hot tub",
+  kind: "spa",
+  illustration: false,
+  image: tubImage,
+  water_temperature: "sensor.jacuzzi_temperature",
+  heat_pump: "climate.jacuzzi",
+  pump: "switch.jacuzzi_circulation",
+  filtration_time: "sensor.jacuzzi_filtration",
+  light: "light.jacuzzi_interieur",
+  ph: "sensor.bayrol_ph",
+  orp: "sensor.bayrol_redox",
+  ph_setpoint: "number.bayrol_consigne_ph",
+  orp_setpoint: "number.bayrol_consigne_redox",
+  ranges: { orp_min: 700, orp_max: 850 },
+  controller_name: "Bayrol controller",
+  controller_entities: [
+    { entity: "binary_sensor.bayrol_connexion", name: "Connection" },
+    { entity: "binary_sensor.bayrol_debit", name: "Flow" },
+    { entity: "binary_sensor.bayrol_entree_filtration", name: "Filtration input" },
+    { entity: "sensor.bayrol_dosage_ph", name: "pH-minus dosing" },
+    { entity: "sensor.bayrol_dosage_chlore", name: "Chlorine dosing" },
+  ],
+  extra_controls: [
+    { entity: "switch.jacuzzi_jets_1", name: "Jets 1" },
+    { entity: "switch.jacuzzi_jets_2", name: "Jets 2" },
+    { entity: "switch.jacuzzi_soufflerie", name: "Blower" },
+    { entity: "light.jacuzzi_exterieur", name: "Exterior light" },
+  ],
+  collapsed: ["advice", "filtration", "equipment"],
+};
 export const robotConfig = { ...poolConfig, robot: "vacuum.robot_piscine", collapsed: ["advice", "filtration", "equipment"] };
 
 // The day of the screenshots, in the time zone of the machine (the page runs in the same one): 15:30.

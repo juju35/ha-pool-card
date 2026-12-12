@@ -139,4 +139,11 @@ export default {
   session_left: "Sesiune · mai sunt {time}",
   door_open: "Ușă deschisă",
   door_open_heating: "Ușa este deschisă în timp ce sauna se încălzește: închideți-o ca să păstrați căldura.",
+  ph_setpoint: "Valoare setată pH",
+  orp_setpoint: "Valoare setată ORP",
+  image: "Imagine",
+  image_helper: "Folosită doar fără antetul ilustrat: o imagine proprie (/local/…, un URL) în locul scenei, lângă valoarea mare.",
+  controller: "Controler",
+  controller_name: "Numele controlerului",
+  controller_name_helper: "Titlul secțiunii cu detaliile controlerului (entitățile sale se listează în YAML: controller_entities).",
 };

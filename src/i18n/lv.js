@@ -139,4 +139,11 @@ export default {
   session_left: "Pēriens · atlikušas {time}",
   door_open: "Durvis atvērtas",
   door_open_heating: "Durvis ir atvērtas, kamēr pirts sildās: aizveriet tās, lai saglabātu siltumu.",
+  ph_setpoint: "pH iestatījums",
+  orp_setpoint: "ORP iestatījums",
+  image: "Attēls",
+  image_helper: "Izmanto tikai bez ilustrētās galvenes: jūsu attēls (/local/…, URL) ainas vietā blakus lielajai vērtībai.",
+  controller: "Kontrolieris",
+  controller_name: "Kontroliera nosaukums",
+  controller_name_helper: "Kontroliera datu sadaļas virsraksts (tā entītijas norāda YAML: controller_entities).",
 };
