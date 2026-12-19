@@ -322,15 +322,77 @@ test("a select pump goes to its off option and back to its last speed", () => {
   assert.deepEqual(plain(pc.speedsOf(sel, null).options), ["Eco", "Normal"]);
 });
 
-test("heat pump target: one step up or down, within its limits", () => {
+test("heat pump target: one step up or down, within its limits, sent after the last tap", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const hass = makeHass();
   const card = newCard(poolConfig, hass);
   click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+  assert.deepEqual(plain(hass.calls), []);
+  t.mock.timers.tick(pc.TARGET_DEBOUNCE);
+  assert.deepEqual(plain(hass.calls), [["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 28.5 }]]);
+  // Reported by Home Assistant: the card follows it again, and the next tap starts from there.
+  card.hass = makeHass({ "climate.pac_piscine": { attributes: { ...states["climate.pac_piscine"].attributes, temperature: 28.5 } } });
   click(card, { action: "temp_down", entity: "climate.pac_piscine" });
-  assert.deepEqual(plain(hass.calls), [
-    ["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 28.5 }],
-    ["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 27.5 }],
-  ]);
+  click(card, { action: "temp_down", entity: "climate.pac_piscine" });
+  t.mock.timers.tick(pc.TARGET_DEBOUNCE);
+  assert.deepEqual(plain(card.hass.calls), [["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 27.5 }]]);
+  // Within its limits.
+  const top = makeHass({ "climate.pac_piscine": { attributes: { ...states["climate.pac_piscine"].attributes, temperature: 39.5 } } });
+  const c2 = newCard(poolConfig, top);
+  for (let i = 0; i < 4; i++) click(c2, { action: "temp_up", entity: "climate.pac_piscine" });
+  t.mock.timers.tick(pc.TARGET_DEBOUNCE);
+  assert.deepEqual(plain(top.calls), [["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 40 }]]);
+});
+
+test("rapid target taps add up: shown at once, one command, a late state does not overwrite them (#48)", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const hass = makeHass();
+  const card = newCard({ ...poolConfig, collapsed: [] }, hass);
+  for (let i = 0; i < 3; i++) {
+    click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+    t.mock.timers.tick(pc.TARGET_DEBOUNCE - 100);
+  }
+  assert.deepEqual(plain(hass.calls), []);
+  assert.match(html(card), /class="v pending"[^>]*>29\.5 °C/);
+  t.mock.timers.tick(100);
+  assert.deepEqual(plain(hass.calls), [["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 29.5 }]]);
+  // A state still carrying the old target (or an intermediate one): the provisional target stays.
+  card.hass = makeHass({ "climate.pac_piscine": { attributes: { ...states["climate.pac_piscine"].attributes, temperature: 28.5 } } });
+  assert.match(html(card), /class="v pending"[^>]*>29\.5 °C/);
+  card.hass = makeHass({ "climate.pac_piscine": { attributes: { ...states["climate.pac_piscine"].attributes, temperature: 29.5 } } });
+  assert.match(html(card), /class="v"[^>]*>29\.5 °C/);
+  // Never reported: back to Home Assistant's target after a while.
+  click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+  t.mock.timers.tick(pc.TARGET_DEBOUNCE);
+  assert.match(html(card), /class="v pending"[^>]*>30.0 °C/);
+  t.mock.timers.tick(pc.TARGET_CONFIRM);
+  assert.match(html(card), /class="v"[^>]*>29\.5 °C/);
+});
+
+test("a target that fails is shown back at the last confirmed one, with a warning", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const hass = makeHass({}, { callService: () => Promise.reject(new Error("offline")) });
+  const card = newCard({ ...poolConfig, collapsed: [] }, hass);
+  click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+  click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+  t.mock.timers.tick(pc.TARGET_DEBOUNCE);
+  // The rejection is seen in a microtask (the timers are mocked: no setTimeout to wait on).
+  for (let i = 0; i < 3; i++) await Promise.resolve();
+  const h = html(card);
+  assert.match(h, /class="v"[^>]*>28.0 °C/);
+  assert.match(h, /class="setpoint-failed" role="alert"/);
+  assert.match(h, /Target not applied/);
+  t.mock.timers.tick(pc.TARGET_FAILED_SHOWN);
+  assert.doesNotMatch(html(card), /class="setpoint-failed"/);
+});
+
+test("leaving the page sends the target still adding up", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const hass = makeHass();
+  const card = newCard(poolConfig, hass);
+  click(card, { action: "temp_up", entity: "climate.pac_piscine" });
+  card.disconnectedCallback();
+  assert.deepEqual(plain(hass.calls), [["climate", "set_temperature", { entity_id: "climate.pac_piscine", temperature: 28.5 }]]);
 });
 
 // A tap on the page: the press and the release (what folds the card, iOS sending no click for a tap on something
@@ -629,9 +691,11 @@ test("a heating sauna: time to temperature, target buttons, steam and glowing st
   assert.doesNotMatch(h, /Door open|class="advice"/);
   click(card, { action: "temp_up", entity: "climate.sauna" });
   click(card, { action: "heat_pump", entity: "climate.sauna" });
+  assert.match(html(card), /Target <b>86 °C<\/b>/);
+  card.disconnectedCallback();
   assert.deepEqual(plain(card.hass.calls), [
-    ["climate", "set_temperature", { entity_id: "climate.sauna", temperature: 86 }],
     ["climate", "set_hvac_mode", { entity_id: "climate.sauna", hvac_mode: "off" }],
+    ["climate", "set_temperature", { entity_id: "climate.sauna", temperature: 86 }],
   ]);
 });
 

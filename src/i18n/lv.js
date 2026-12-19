@@ -58,6 +58,7 @@ export default {
   target: "Iestatītā vērtība",
   lower_target: "Samazināt iestatīto vērtību",
   raise_target: "Palielināt iestatīto vērtību",
+  target_failed: "Iestatītā vērtība netika piemērota, atjaunota pēdējā apstiprinātā",
   ph_high: "Pārāk augsts pH: pievienojiet pH mīnus un pēc dažām stundām mēriet vēlreiz.",
   ph_low: "Pārāk zems pH: pievienojiet pH plus un pēc dažām stundām mēriet vēlreiz.",
   orp_low: "Pārāk zems ORP: vāja dezinfekcija, palieliniet hloru vai elektrolizatora jaudu.",

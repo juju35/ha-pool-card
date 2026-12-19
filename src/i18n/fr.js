@@ -58,6 +58,7 @@ export default {
   target: "Consigne",
   lower_target: "Baisser la consigne",
   raise_target: "Monter la consigne",
+  target_failed: "Consigne non appliquée, retour à la dernière confirmée",
   ph_high: "pH trop haut : ajoutez du pH moins et contrôlez à nouveau dans quelques heures.",
   ph_low: "pH trop bas : ajoutez du pH plus et contrôlez à nouveau dans quelques heures.",
   orp_low: "ORP trop bas : désinfection insuffisante, augmentez le chlore ou la production de l'électrolyseur.",

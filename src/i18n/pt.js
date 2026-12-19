@@ -58,6 +58,7 @@ export default {
   target: "Valor pretendido",
   lower_target: "Baixar o valor pretendido",
   raise_target: "Subir o valor pretendido",
+  target_failed: "Valor pretendido não aplicado, regresso ao último confirmado",
   ph_high: "pH demasiado alto: adicione redutor de pH e volte a medir dentro de algumas horas.",
   ph_low: "pH demasiado baixo: adicione elevador de pH e volte a medir dentro de algumas horas.",
   orp_low: "ORP demasiado baixo: desinfeção fraca, aumente o cloro ou a produção do eletrolisador.",

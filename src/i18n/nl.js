@@ -58,6 +58,7 @@ export default {
   target: "Doelwaarde",
   lower_target: "Doelwaarde verlagen",
   raise_target: "Doelwaarde verhogen",
+  target_failed: "Doelwaarde niet toegepast, terug naar de laatst bevestigde",
   ph_high: "pH te hoog: voeg pH-min toe en meet over een paar uur opnieuw.",
   ph_low: "pH te laag: voeg pH-plus toe en meet over een paar uur opnieuw.",
   orp_low: "Redox te laag: zwakke desinfectie, verhoog het chloor of de productie van de elektrolyse.",

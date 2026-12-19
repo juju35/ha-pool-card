@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-19
+
+### Features
+- **Quick target taps add up** (heat pump, spa heater, sauna): the − / + taps are added up on the card, which shows the new target at once (dimmed until Home Assistant reports it), within the thermostat's step and limits; a single `set_temperature` goes out 0.6 s after the last tap, instead of one per tap starting again from the last reported target. A late state still carrying the old target no longer overwrites it; a call that fails shows the last confirmed target again with a *Target not applied* warning, in every language. Leaving the page sends a target still adding up ([#48](https://github.com/juju35/ha-pool-card/issues/48)).
+
 ## 1.8.0 - 2026-12-19
 
 ### Features

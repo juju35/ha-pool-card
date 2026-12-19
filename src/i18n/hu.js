@@ -58,6 +58,7 @@ export default {
   target: "Beállított érték",
   lower_target: "Beállított érték csökkentése",
   raise_target: "Beállított érték növelése",
+  target_failed: "A célérték nem lett alkalmazva, visszaállt az utolsó megerősítettre",
   ph_high: "Túl magas pH: adjon hozzá pH-mínuszt, és néhány óra múlva mérjen újra.",
   ph_low: "Túl alacsony pH: adjon hozzá pH-pluszt, és néhány óra múlva mérjen újra.",
   orp_low: "Túl alacsony ORP: gyenge fertőtlenítés, növelje a klórt vagy a sóbontó teljesítményét.",

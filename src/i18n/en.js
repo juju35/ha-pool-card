@@ -58,6 +58,7 @@ export default {
   target: "Target",
   lower_target: "Lower the target",
   raise_target: "Raise the target",
+  target_failed: "Target not applied, back to the last confirmed one",
   ph_high: "pH too high: add pH minus and check again in a few hours.",
   ph_low: "pH too low: add pH plus and check again in a few hours.",
   orp_low: "ORP too low: the disinfection is weak, raise the chlorine or the electrolyser output.",

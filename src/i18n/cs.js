@@ -58,6 +58,7 @@ export default {
   target: "Nastavená hodnota",
   lower_target: "Snížit nastavenou hodnotu",
   raise_target: "Zvýšit nastavenou hodnotu",
+  target_failed: "Nastavená hodnota nebyla použita, zpět na poslední potvrzenou",
   ph_high: "Příliš vysoké pH: přidejte pH mínus a za několik hodin změřte znovu.",
   ph_low: "Příliš nízké pH: přidejte pH plus a za několik hodin změřte znovu.",
   orp_low: "Příliš nízké ORP: slabá dezinfekce, zvyšte chlor nebo výkon elektrolyzéru.",

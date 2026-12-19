@@ -58,6 +58,7 @@ export default {
   target: "Impostazione",
   lower_target: "Abbassa l'impostazione",
   raise_target: "Alza l'impostazione",
+  target_failed: "Valore impostato non applicato, ripristinato l'ultimo confermato",
   ph_high: "pH troppo alto: aggiungi pH meno e ricontrolla tra qualche ora.",
   ph_low: "pH troppo basso: aggiungi pH più e ricontrolla tra qualche ora.",
   orp_low: "ORP troppo basso: disinfezione debole, aumenta il cloro o la produzione dell'elettrolizzatore.",

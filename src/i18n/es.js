@@ -58,6 +58,7 @@ export default {
   target: "Consigna",
   lower_target: "Bajar la consigna",
   raise_target: "Subir la consigna",
+  target_failed: "Consigna no aplicada, vuelta a la última confirmada",
   ph_high: "pH demasiado alto: añada reductor de pH y vuelva a medir en unas horas.",
   ph_low: "pH demasiado bajo: añada incrementador de pH y vuelva a medir en unas horas.",
   orp_low: "ORP demasiado bajo: desinfección débil, suba el cloro o la producción del clorador.",

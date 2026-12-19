@@ -58,6 +58,7 @@ export default {
   target: "Valoare setată",
   lower_target: "Scade valoarea setată",
   raise_target: "Crește valoarea setată",
+  target_failed: "Valoarea setată nu a fost aplicată, revenire la ultima confirmată",
   ph_high: "pH prea mare: adăugați pH minus și verificați din nou peste câteva ore.",
   ph_low: "pH prea mic: adăugați pH plus și verificați din nou peste câteva ore.",
   orp_low: "ORP prea mic: dezinfecție slabă, creșteți clorul sau producția electrolizorului.",

@@ -58,6 +58,7 @@ export default {
   target: "Indstillet værdi",
   lower_target: "Sænk den indstillede værdi",
   raise_target: "Hæv den indstillede værdi",
+  target_failed: "Måltemperaturen blev ikke anvendt, tilbage til den sidst bekræftede",
   ph_high: "pH for høj: tilsæt pH-minus og mål igen om nogle timer.",
   ph_low: "pH for lav: tilsæt pH-plus og mål igen om nogle timer.",
   orp_low: "Redox for lav: svag desinfektion, øg kloren eller klorinatorens produktion.",

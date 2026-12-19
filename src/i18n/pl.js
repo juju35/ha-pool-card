@@ -58,6 +58,7 @@ export default {
   target: "Nastawa",
   lower_target: "Obniż nastawę",
   raise_target: "Podnieś nastawę",
+  target_failed: "Nie zastosowano wartości zadanej, przywrócono ostatnią potwierdzoną",
   ph_high: "pH za wysokie: dodaj pH minus i zmierz ponownie za kilka godzin.",
   ph_low: "pH za niskie: dodaj pH plus i zmierz ponownie za kilka godzin.",
   orp_low: "ORP za niskie: słaba dezynfekcja, zwiększ chlor lub wydajność elektrolizera.",

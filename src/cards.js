@@ -72,6 +72,12 @@ export const watchOutside = (card, handler) => {
   };
 };
 
+// Target − / +: the wait after the last tap before the target is sent, how long a sent target waits to be reported
+// by Home Assistant, how long a failure stays shown.
+export const TARGET_DEBOUNCE = 600;
+export const TARGET_CONFIRM = 30000;
+export const TARGET_FAILED_SHOWN = 8000;
+
 export class PoolCard extends HTMLElement {
   constructor() {
     super();
@@ -79,6 +85,8 @@ export class PoolCard extends HTMLElement {
     this._uid = `-${++pcUid}`;
     this._html = "";
     this._toggled = new Map();
+    this._pendingTemp = new Map();
+    this._tempFailed = new Set();
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
     // Enter / Space on an element with the button role acts as a click.
     this.shadowRoot.addEventListener("keydown", (ev) => {
@@ -147,6 +155,7 @@ export class PoolCard extends HTMLElement {
   // Home Assistant pushes a new hass on every state change: the card is only rebuilt when something it shows changed.
   set hass(hass) {
     this._hass = hass;
+    if (this._pendingTemp.size) this._confirmTargets(hass);
     const deps = this._deps();
     const prev = this._lastDeps;
     if (deps && prev && deps.length === prev.length && deps.every((d, i) => d === prev[i])) return;
@@ -272,6 +281,8 @@ export class PoolCard extends HTMLElement {
     this._toggled = new Map();
     this._confirm = null;
     window.removeEventListener("keydown", this._onKey);
+    // A target still adding up is sent now: leaving the page does not lose the taps.
+    for (const [id, p] of this._pendingTemp) if (p.timer) this._sendTarget(id, p);
   }
 
   _t(key, vars) {
@@ -282,8 +293,80 @@ export class PoolCard extends HTMLElement {
     return intlLocale(this._hass, this._config);
   }
 
+  // A thermostat whose target is being changed (see _stepTarget) shows its provisional target, not the last one Home
+  // Assistant confirmed.
   _s(id) {
-    return id ? this._hass.states[id] : undefined;
+    const s = id ? this._hass.states[id] : undefined;
+    const p = s && this._pendingTemp?.get(id);
+    return p ? { ...s, attributes: { ...s.attributes, temperature: p.value } } : s;
+  }
+
+  // Target − / +: the taps add up on the card, the provisional target shown at once, and one `set_temperature` goes
+  // out TARGET_DEBOUNCE ms after the last tap. Kept until Home Assistant reports it (a late state of the old target
+  // does not overwrite it), dropped after TARGET_CONFIRM ms without; a failed call shows the last confirmed target
+  // again with a warning.
+  _stepTarget(id, s, up) {
+    const a = s.attributes || {};
+    const step = a.target_temp_step || (/F/.test(this._hass.config?.unit_system?.temperature || "") ? 1 : 0.5);
+    let v = a.temperature + (up ? step : -step);
+    if (Number.isFinite(a.min_temp)) v = Math.max(a.min_temp, v);
+    if (Number.isFinite(a.max_temp)) v = Math.min(a.max_temp, v);
+    v = Math.round(v * 10) / 10;
+    const prev = this._pendingTemp.get(id);
+    clearTimeout(prev?.timer);
+    this._tempFailed.delete(id);
+    const p = { value: v };
+    p.timer = setTimeout(() => this._sendTarget(id, p), TARGET_DEBOUNCE);
+    this._pendingTemp = new Map(this._pendingTemp).set(id, p);
+    this._update();
+  }
+
+  _sendTarget(id, p) {
+    if (this._pendingTemp.get(id) !== p) return;
+    clearTimeout(p.timer);
+    p.timer = null;
+    if (this._hass.states[id]?.attributes?.temperature === p.value) return this._dropTarget(id, p);
+    p.sent = true;
+    let r;
+    try {
+      r = this._hass.callService("climate", "set_temperature", { entity_id: id, temperature: p.value });
+    } catch (e) {
+      r = Promise.reject(e);
+    }
+    p.wait = setTimeout(() => this._dropTarget(id, p), TARGET_CONFIRM);
+    Promise.resolve(r).catch(() => {
+      if (this._pendingTemp.get(id) !== p) return;
+      this._dropTarget(id, p);
+      this._tempFailed = new Set(this._tempFailed).add(id);
+      clearTimeout(this._tempFailedTimer);
+      this._tempFailedTimer = setTimeout(() => {
+        this._tempFailed = new Set();
+        this._update();
+      }, TARGET_FAILED_SHOWN);
+      this._update();
+    });
+  }
+
+  _dropTarget(id, p) {
+    if (this._pendingTemp.get(id) !== p) return;
+    clearTimeout(p.timer);
+    clearTimeout(p.wait);
+    const next = new Map(this._pendingTemp);
+    next.delete(id);
+    this._pendingTemp = next;
+    this._update();
+  }
+
+  // A sent target that Home Assistant now reports is confirmed: the card follows Home Assistant again.
+  _confirmTargets(hass) {
+    for (const [id, p] of this._pendingTemp) {
+      if (p.sent && hass.states?.[id]?.attributes?.temperature === p.value) {
+        clearTimeout(p.wait);
+        const next = new Map(this._pendingTemp);
+        next.delete(id);
+        this._pendingTemp = next;
+      }
+    }
   }
 
   // Service call whose failure Home Assistant already reports (toast): handled so that it is not "Uncaught (in promise)".
@@ -775,6 +858,7 @@ export class PoolCard extends HTMLElement {
     };
     if (m.humidity !== null) lines.push(line("", ICONS.humidity, r.humidity, `${esc(this._t("humidity"))} <b>${esc(fmtNum(m.humidity, 0, this._locale()))} %</b>`));
     if (m.target !== null) lines.push(line("", ICONS.thermometer, r.heater, `${esc(this._t("target"))} <b>${esc(this._temp(m.target, m.unit))}</b>`));
+    if (this._tempFailed.has(r.heater)) lines.push(line("crit tip-line", ICONS.alert, r.heater, esc(this._t("target_failed"))));
     if (m.heating && m.readyIn !== null) lines.push(line("warn", ICONS.timer, r.ready_time, esc(this._t("ready_in", { time: fmtHours(m.readyIn, this._locale()) }))));
     if (m.sessionLeft !== null) lines.push(line("", ICONS.timer, r.session, esc(this._t("session_left", { time: fmtHours(m.sessionLeft, this._locale()) }))));
     if (m.doorOpen) lines.push(line("crit tip-line", ICONS.door, r.door, esc(this._t("door_open"))));
@@ -1040,9 +1124,10 @@ export class PoolCard extends HTMLElement {
       const target = Number.isFinite(a.temperature) ? `${fmtNum(a.temperature, 1, loc)} ${unit}` : "";
       const off = !valid(m.hp) || !Number.isFinite(a.temperature) || m.hp.state === "off";
       const setpoint = Number.isFinite(a.temperature)
-        ? `<div class="setpoint"><button class="btn small" data-action="temp_down" data-entity="${esc(r.heat_pump)}" title="−" aria-label="${esc(this._t("lower_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.minus)}</button><span class="v" title="${esc(this._t("target"))}">${esc(target)}</span><button class="btn small" data-action="temp_up" data-entity="${esc(r.heat_pump)}" title="+" aria-label="${esc(this._t("raise_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.plus)}</button></div>`
+        ? `<div class="setpoint"><button class="btn small" data-action="temp_down" data-entity="${esc(r.heat_pump)}" title="−" aria-label="${esc(this._t("lower_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.minus)}</button><span class="v${this._pendingTemp.has(r.heat_pump) ? " pending" : ""}" title="${esc(this._t("target"))}" aria-live="polite">${esc(target)}</span><button class="btn small" data-action="temp_up" data-entity="${esc(r.heat_pump)}" title="+" aria-label="${esc(this._t("raise_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.plus)}</button></div>`
         : "";
-      tiles.push(tile(r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), mode, heating(m.hp) ? "warn" : valid(m.hp) && m.hp.state !== "off" ? "active" : "idle", setpoint));
+      const failed = this._tempFailed.has(r.heat_pump) ? `<div class="setpoint-failed" role="alert">${svgIcon(ICONS.alert)}<span>${esc(this._t("target_failed"))}</span></div>` : "";
+      tiles.push(tile(r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), mode, heating(m.hp) ? "warn" : valid(m.hp) && m.hp.state !== "off" ? "active" : "idle", setpoint + failed));
     }
     if (m.electro) {
       const s = m.electro;
@@ -1190,14 +1275,7 @@ export class PoolCard extends HTMLElement {
       const mode = s.state === "off" ? (modes.includes("heat") ? "heat" : modes.find((x) => x !== "off") || "heat") : "off";
       return this._call("climate", "set_hvac_mode", { entity_id: entity, hvac_mode: mode });
     }
-    if (action === "temp_up" || action === "temp_down") {
-      const a = s.attributes || {};
-      const step = a.target_temp_step || (/F/.test(this._hass.config?.unit_system?.temperature || "") ? 1 : 0.5);
-      let v = a.temperature + (action === "temp_up" ? step : -step);
-      if (Number.isFinite(a.min_temp)) v = Math.max(a.min_temp, v);
-      if (Number.isFinite(a.max_temp)) v = Math.min(a.max_temp, v);
-      return this._call("climate", "set_temperature", { entity_id: entity, temperature: Math.round(v * 10) / 10 });
-    }
+    if (action === "temp_up" || action === "temp_down") return this._stepTarget(entity, s, action === "temp_up");
     if (action === "cover") {
       const d = domainOf(entity);
       if (d === "switch" || d === "input_boolean") return this._call(d, s.state === "on" ? "turn_off" : "turn_on", { entity_id: entity });
