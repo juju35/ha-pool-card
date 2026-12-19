@@ -54,8 +54,9 @@ export const load = () => {
       addEventListener: (type, fn) => (docListeners[type] ||= new Set()).add(fn),
       removeEventListener: (type, fn) => docListeners[type]?.delete(fn),
     },
-    setTimeout,
-    clearTimeout,
+    // Looked up at each call, so that a test's mocked timers (t.mock.timers) apply.
+    setTimeout: (...a) => setTimeout(...a),
+    clearTimeout: (...a) => clearTimeout(...a),
     setInterval: () => 0,
     clearInterval() {},
     addEventListener() {},
@@ -68,7 +69,7 @@ export const load = () => {
   vm.createContext(sandbox);
   return vm.runInContext(
     `${source}
-    ({ STRINGS, roleOf, setupOf, robotParts, poolRobot, stateIds, tdsRange, autoDevice, rangeOf, levelOf, scaleOf, runHours, pumpOn, speedsOf, kindOf, fmtHours, toHours, esc, lang, sceneSvg, saunaSetupOf, saunaRolesOf, sessionHours, saunaSvg,
+    ({ STRINGS, roleOf, setupOf, robotParts, poolRobot, stateIds, tdsRange, autoDevice, rangeOf, levelOf, scaleOf, runHours, pumpOn, speedsOf, kindOf, fmtHours, toHours, esc, lang, sceneSvg, saunaSetupOf, saunaRolesOf, sessionHours, saunaSvg, TARGET_DEBOUNCE, TARGET_CONFIRM, TARGET_FAILED_SHOWN,
        PoolCard: customElements.get("pool-card"), PoolMiniCard: customElements.get("pool-mini-card"),
        PoolCardEditor: customElements.get("pool-card-editor"), PoolMiniCardEditor: customElements.get("pool-mini-card-editor"), fireDocument, window })`,
     sandbox,

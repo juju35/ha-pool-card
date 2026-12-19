@@ -58,6 +58,7 @@ export default {
   target: "Börvärde",
   lower_target: "Sänk börvärdet",
   raise_target: "Höj börvärdet",
+  target_failed: "Börvärdet tillämpades inte, tillbaka till det senast bekräftade",
   ph_high: "pH för högt: tillsätt pH-minus och mät igen om några timmar.",
   ph_low: "pH för lågt: tillsätt pH-plus och mät igen om några timmar.",
   orp_low: "Redox för lågt: svag desinfektion, höj kloret eller klorinatorns produktion.",

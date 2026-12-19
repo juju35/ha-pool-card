@@ -58,6 +58,7 @@ export default {
   target: "Sollwert",
   lower_target: "Sollwert senken",
   raise_target: "Sollwert erhöhen",
+  target_failed: "Sollwert nicht übernommen, zurück zum zuletzt bestätigten",
   ph_high: "pH zu hoch: pH-Minus zugeben und in einigen Stunden erneut messen.",
   ph_low: "pH zu niedrig: pH-Plus zugeben und in einigen Stunden erneut messen.",
   orp_low: "Redox zu niedrig: schwache Desinfektion, Chlor oder Elektrolyseleistung erhöhen.",

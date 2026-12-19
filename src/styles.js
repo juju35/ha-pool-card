@@ -291,6 +291,9 @@ export const FULL_STYLE = `
   .spa-heat .tile.warn .v, .spa-heat .tile.ok .v { color: color-mix(in srgb, var(--c) 60%, var(--primary-text-color)); }
   .tile .setpoint { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .tile .setpoint .v { flex: 1; text-align: center; }
+  .tile .setpoint .v.pending { opacity: 0.7; }
+  .tile .setpoint-failed { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--pc-crit); }
+  .tile .setpoint-failed .icon { width: 14px; height: 14px; flex: none; }
   @container (max-width: 300px) {
     .gauges, .tiles { grid-template-columns: minmax(0, 1fr); }
     .hero { gap: 10px; }

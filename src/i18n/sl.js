@@ -58,6 +58,7 @@ export default {
   target: "Nastavljena vrednost",
   lower_target: "Znižaj nastavljeno vrednost",
   raise_target: "Zvišaj nastavljeno vrednost",
+  target_failed: "Nastavljena vrednost ni bila uporabljena, nazaj na zadnjo potrjeno",
   ph_high: "pH previsok: dodajte pH minus in čez nekaj ur ponovno izmerite.",
   ph_low: "pH prenizek: dodajte pH plus in čez nekaj ur ponovno izmerite.",
   orp_low: "ORP prenizek: šibka dezinfekcija, povečajte klor ali proizvodnjo elektrolizerja.",
