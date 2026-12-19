@@ -287,6 +287,8 @@ export const FULL_STYLE = `
   .tile .k span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tile .k .icon { width: 16px; height: 16px; color: var(--c, var(--secondary-text-color)); }
   .tile .v { font-size: 14px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+  .tile .s { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spa-heat .tile.warn .v, .spa-heat .tile.ok .v { color: color-mix(in srgb, var(--c) 60%, var(--primary-text-color)); }
   .tile .setpoint { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .tile .setpoint .v { flex: 1; text-align: center; }
   @container (max-width: 300px) {

@@ -855,6 +855,81 @@ export class PoolCard extends HTMLElement {
     return this._section("advice", ICONS.advice, this._t("advice"), `<div class="advice">${items.join("")}</div>`, count);
   }
 
+  // The spa's heating and the cost of a bath (a spa with a heater): when it is at temperature at the rate the heater
+  // warms the water (`heating_rate` in °/h, else `heater_power` kW into `volume` L, 3 kW and 1200 L by default:
+  // 860 / volume × power), the energy (and the price) to bring it to its target and the energy of a bath (the
+  // `bath_drop` degrees a bath loses, 1 by default, reheated), divided by the heat pump's `cop` (1: a resistance), and
+  // the filtration of the day against its target.
+  _spaHeatModel(m) {
+    const c = this._config;
+    if (m.kind !== "spa" || !m.hp || c.show_spa_heat === false) return null;
+    const a = m.hp.attributes || {};
+    const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
+    const f = /F/.test(unit) ? 1.8 : 1;
+    const water = num(this._s(m.roles.water_temperature));
+    const temp = water ?? (Number.isFinite(a.current_temperature) ? a.current_temperature : null);
+    const target = Number.isFinite(a.temperature) ? a.temperature : null;
+    // A heater without a target (a switch, a plug) gives nothing to heat up to: no section.
+    if (target === null) return null;
+    const pos = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+    const volume = pos(c.volume, 1200);
+    const cop = pos(c.cop, 1);
+    // °C per hour; a power sensor of the heater, while it heats, gives its real power.
+    const power = heating(m.hp) && num(this._s(m.roles.power)) > 500 ? num(this._s(m.roles.power)) / 1000 : pos(c.heater_power, 3);
+    const rate = (pos(c.heating_rate, 0) ? Number(c.heating_rate) / f : (860 / volume) * power * cop) || null;
+    const kwh = (deg) => (volume * deg) / 860 / cop;
+    const gap = temp !== null && target !== null ? Math.max(0, (target - temp) / f) : null;
+    const on = valid(m.hp) && m.hp.state !== "off";
+    const ready = gap !== null && gap <= 0.25;
+    const ps = this._s(c.price_entity);
+    const price = ps ? num(ps) : Number.isFinite(Number(c.price)) && c.price !== "" && c.price !== undefined ? Number(c.price) : null;
+    return {
+      unit,
+      temp,
+      target,
+      on,
+      ready,
+      readyIn: on && !ready && gap !== null && rate ? gap / rate : null,
+      heatUp: gap !== null && !ready ? kwh(gap) : 0,
+      bath: kwh(pos(c.bath_drop, 1) / f),
+      price,
+    };
+  }
+
+  _spaHeat(m) {
+    const s = this._spaHeatModel(m);
+    if (!s) return "";
+    const loc = this._locale();
+    const r = m.roles;
+    const money = (kwh) => {
+      if (s.price === null) return "";
+      try {
+        return new Intl.NumberFormat(loc, { style: "currency", currency: this._hass.config?.currency || "EUR" }).format(kwh * s.price);
+      } catch {
+        return fmtNum(kwh * s.price, 2, loc);
+      }
+    };
+    const energy = (kwh) => [`${fmtNum(kwh, kwh < 10 ? 1 : 0, loc)} kWh`, money(kwh)].filter(Boolean).join(" · ");
+    const tile = (entity, icon, label, value, cls = "", sub = "") =>
+      `<div class="tile ${cls}"><div class="k${entity ? " clickable" : ""}"${entity ? ` role="button" tabindex="0" data-entity="${esc(entity)}"` : ""}>${svgIcon(icon)}<span>${esc(label)}</span></div><div class="v">${esc(value)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+    const deg = (v) => `${fmtNum(v, 1, loc)} ${s.unit}`;
+    const range = s.temp !== null && s.target !== null ? `${deg(s.temp)} → ${deg(s.target)}` : "";
+    const tiles = [];
+    if (!s.on) tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), this._t("heater_off"), "idle", range));
+    else if (s.ready) tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), this._t("at_temperature"), "ok", s.target !== null ? deg(s.target) : ""));
+    else tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), s.readyIn !== null ? this._t("ready_in", { time: fmtHours(s.readyIn, loc) }) : "—", "warn", range));
+    tiles.push(tile(null, ICONS.flash, this._t("heat_up"), s.heatUp > 0 ? energy(s.heatUp) : "—", s.heatUp > 0 ? "active" : "idle", s.heatUp > 0 ? this._t("to_target") : this._t("at_temperature")));
+    tiles.push(tile(null, ICONS.cash, this._t("bath_cost"), energy(s.bath), "active", this._t("bath_reheat", { deg: deg(Number(this._config.bath_drop) > 0 ? Number(this._config.bath_drop) : /F/.test(s.unit) ? 1.8 : 1) })));
+    const rt = this._runtime(r);
+    const target = this._target(m);
+    if (rt !== null || target) {
+      const done = rt === null ? "—" : fmtHours(rt, loc);
+      const text = target ? this._t("of_target", { done, target: fmtHours(target.hours, loc) }) : done;
+      tiles.push(tile(r.filtration_time || r.pump, ICONS.pump, this._t("filtration_today"), text, rt !== null && target && rt >= target.hours ? "ok" : "active"));
+    }
+    return this._section("spa_heat", ICONS.heat_pump, this._t("spa_heat"), `<div class="tiles spa-heat">${tiles.join("")}</div>`);
+  }
+
   _filtration(m) {
     const r = m.roles;
     const rows = [];
@@ -1038,6 +1113,7 @@ export class PoolCard extends HTMLElement {
       );
     }
     if (c.show_advice !== false) parts.push(this._advice(m));
+    parts.push(this._spaHeat(m));
     if (c.show_filtration !== false) parts.push(this._filtration(m));
     parts.push(this._robotSection(m));
     if (c.show_equipment !== false) parts.push(this._equipment(m));

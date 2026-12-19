@@ -48,6 +48,7 @@ The cards work on top of the integrations you already use — [iopool](https://g
 - Filtration: pump state, speed buttons (select or fan presets), time filtered today against a daily target (the `filtration_hours` option, iopool's recommendation, or the classic rule *water temperature ÷ 2*), from a sensor or computed from the pump's history
 - Electrical consumption (`power`, `energy`): the real-time power of the pool (which also confirms the filtration is running) and the cumulative energy, shown in the filtration section, discovered from the device or set one by one
 - **Pool robot**: the robot crawls along the floor of the pool in the scene while it cleans, a dotted trail behind it; a *Robot* button starts it and sends it back; its section shows its state or cleaning mode, the time left of its cycle (a ring filling up when the cycle's length is known), Start / Pause / Return (those the robot supports), its cleaning modes as buttons, its filter basket and battery. A `vacuum` entity (MyDolphin Plus, Maytronics One, iAqualink Robots…) or a plug powering the robot in its automation mode, found on the pool's device or as the pool robot of its own, or set with `robot`
+- **Spa heating and the cost of a bath** (a spa with a heater): when it is at temperature at the heater's rate (`heater_power` into `volume`, or `heating_rate`; a power sensor while it heats), the energy and the price (`price` or `price_entity`) of the heat-up to the target and of a bath (the `bath_drop` degrees it loses, reheated; `cop` for a heat pump), and the filtration of the day
 - **Sauna**: a heater (`climate`, or a `switch` / smart plug with `target_temperature`) with its temperature, humidity, door, time to temperature and session, found on a device named like a sauna or made by a sauna maker (Huum, Harvia, Tylö…) or set with `kind: sauna`. A wooden cabin in the header: the fire burns in the heater while it is on, the stones glow and steam rises while it heats; *Heating*, *Ready* or *Door open* in the pill, *Ready in 18 min* or the session's time left under the title, a progress bar to the target, target − / + and heater buttons, an alert when the door is open while it heats
 - **Controller details** (`controller_entities`, YAML only): a folded section named after your controller (`controller_name`) listing its read-only entities — connection, flow, filtration input, dosing rates… — a binary sensor as a pill in its state's colour (a lost connection or a problem in red), any other entity as its value; a click opens its history
 - Control buttons for the pump, the light, the heat pump, the cover, the electrolyser and the robot, plus **extra controls** of your own (`extra_controls`, YAML only: a second jet pump, a blower, interior and exterior lights…); heat pump target with − / + buttons; stopping the pump while the heat pump heats (pump button, or the *off* option of its speed select) asks for a confirmation (popup at the top of the card, **Cancel** focused)
@@ -178,6 +179,7 @@ show_title: true
 show_subtitle: true
 show_controls: true
 show_advice: true
+show_spa_heat: true
 show_filtration: true
 show_equipment: true
 collapsed:
@@ -282,13 +284,20 @@ target_temperature: 85
 | `show_subtitle` | both | `true` | Show the subtitle (filtration state and time of the day) |
 | `show_controls` | both | `true` | Control buttons (pump, light, heat pump, cover, electrolyser; pump and light on the mini card) |
 | `show_advice` | both | `true` | Advice section |
+| `show_spa_heat` | both | `true` | Spa only: the *Heating & bath* section (time to temperature, heat-up and bath cost, filtration today), shown when the heater has a target temperature |
+| `volume` | both | `1200` | Spa: water volume in litres |
+| `heater_power` | both | `3` | Spa: the heater's power in kW (a power sensor of the device wins while it heats) |
+| `heating_rate` | both | — | Spa: degrees gained per hour, measured on your spa, instead of the power and the volume |
+| `cop` | both | `1` | Spa: the heat pump's coefficient of performance (1 for a resistance heater): the electricity is the heat divided by it |
+| `bath_drop` | both | `1` | Spa: degrees a bath loses (cover off, bathers), reheated: the energy of a bath |
+| `price` / `price_entity` | both | — | Spa: electricity price per kWh, a number or a sensor, for the heat-up and bath costs (in Home Assistant's currency) |
 | `show_filtration` | both | `true` | Filtration section |
 | `show_equipment` | both | `true` | Equipment section |
 | `show_robot` | both | `true` | The robot: its section, its button and its drawing in the scene |
 | `controller_name` | both | *Controller* | Title of the controller details section |
 | `controller_entities` | both | — | **YAML only.** The read-only entities of an external controller (connection, flow, filtration input, dosing rates…), in a section of their own folded by default: each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A binary sensor is a pill in its state's colour (red for a problem on or a lost connection, green when connected, the accent while it runs), any other entity its value with its unit; a click opens its history |
 | `extra_controls` | both | — | **YAML only.** More equipment buttons after the others, in the same style (full card and the mini card's detail view): each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A `light`, `switch`, `fan` or `input_boolean` is switched on and off (lit in the accent colour while on); a `button`, `input_button` or `script` is pressed. Without `icon`: a bulb for a light, a fan for a blower, a pump for jets, else a power icon |
-| `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
+| `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `spa_heat`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_advice`, `show_filtration`, `show_equipment` and `collapsed` can be set on the mini card too, in YAML or in its visual editor) and switches back; a click outside the card also brings the compact view back. `false` removes the button |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -418,6 +427,12 @@ Spa built with ESPHome, every entity found from its device (temperature, pH, fre
 |---|---|---|
 | Dark | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa.png" alt="spa card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-spa.png" alt="spa mini card" width="400"> |
 | Light | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa-light.png" alt="spa card light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-spa-light.png" alt="spa mini card light" width="400"> |
+
+Warming up after a refill (34.5 °C for 38 °C, a 1500 L spa, electricity at 0.25 €/kWh): when it will be at temperature, the energy and the price of the heat-up and of a bath:
+
+| Dark | Light |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa-heating.png" alt="spa heating card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-spa-heating-light.png" alt="spa heating card light" width="400"> |
 
 ### Hot tub with a picture of its own and a chemistry controller
 

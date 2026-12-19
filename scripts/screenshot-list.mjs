@@ -1,7 +1,7 @@
 // The README screenshots (PNG) and animations (GIF) rendered by scripts/screenshots.mjs.
 // Every capture has a twin in the other theme ("-dark" for a light capture, "-light" for a dark one)
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
-import { coverClosing, coverOpening, filtering, heatingState, hotTubConfig, lightOn, poolConfig, problems, robotConfig, saunaConfig, saunaDoor, saunaReady, spaConfig, spaJets } from "./mock-states.mjs";
+import { coverClosing, coverOpening, filtering, heatingState, hotTubConfig, lightOn, poolConfig, problems, robotConfig, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, spaJets } from "./mock-states.mjs";
 
 const pair = (base, other = "dark") => [
   { ...base, theme: other === "dark" ? "light" : "dark" },
@@ -13,6 +13,8 @@ export const shots = [
   ...pair({ file: "mini-card", type: "pool-mini-card", width: 380, config: poolConfig }),
   ...pair({ file: "mini-card-zoom", type: "pool-mini-card", width: 460, config: poolConfig, clicks: [".zoom"] }),
   ...pair({ file: "card-spa", type: "pool-card", width: 460, config: { ...spaConfig, collapsed: [] } }, "light"),
+  // The spa warming up: when it is at temperature, the energy and the price of the heat-up and of a bath.
+  ...pair({ file: "card-spa-heating", type: "pool-card", width: 460, config: { ...spaConfig, volume: 1500, price: 0.2516, collapsed: ["filtration", "equipment"] }, overrides: spaHeating }, "light"),
   ...pair({ file: "mini-card-robot", type: "pool-mini-card", width: 380, config: robotConfig }),
   ...pair({ file: "mini-card-spa", type: "pool-mini-card", width: 380, config: spaConfig }, "light"),
   ...pair({ file: "card-problems", type: "pool-card", width: 460, config: { ...poolConfig, collapsed: ["filtration"] }, overrides: problems }),

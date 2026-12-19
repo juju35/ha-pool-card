@@ -200,6 +200,11 @@ export const lightOn = {
 export const coverClosing = { ...calm, "switch.pompe_piscine": { state: "off" }, "cover.volet_piscine": { state: "closing", attributes: { friendly_name: "Pool cover" } } };
 export const coverOpening = { ...calm, "switch.pompe_piscine": { state: "off" }, "cover.volet_piscine": { state: "opening", attributes: { friendly_name: "Pool cover" } } };
 export const spaJets = {};
+// The spa warming up after a refill: 34.5 °C for a 38 °C target, its heater heating.
+export const spaHeating = {
+  "sensor.spa_temperature": { state: "34.5" },
+  "climate.spa_chauffage": { state: "heat", attributes: { ...states["climate.spa_chauffage"].attributes, hvac_action: "heating", current_temperature: 34.5 } },
+};
 // A pool that needs care: disinfection too low (the water turns green), the cover half closed and the pump stopped.
 export const problems = {
   ...calm,
