@@ -284,7 +284,7 @@ target_temperature: 85
 | `show_subtitle` | both | `true` | Show the subtitle (filtration state and time of the day) |
 | `show_controls` | both | `true` | Control buttons (pump, light, heat pump, cover, electrolyser; pump and light on the mini card) |
 | `show_advice` | both | `true` | Advice section |
-| `show_spa_heat` | both | `true` | Spa only: the *Heating & bath* section (time to temperature, heat-up and bath cost, filtration today) |
+| `show_spa_heat` | both | `true` | Spa only: the *Heating & bath* section (time to temperature, heat-up and bath cost, filtration today), shown when the heater has a target temperature |
 | `volume` | both | `1200` | Spa: water volume in litres |
 | `heater_power` | both | `3` | Spa: the heater's power in kW (a power sensor of the device wins while it heats) |
 | `heating_rate` | both | — | Spa: degrees gained per hour, measured on your spa, instead of the power and the volume |

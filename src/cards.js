@@ -869,6 +869,8 @@ export class PoolCard extends HTMLElement {
     const water = num(this._s(m.roles.water_temperature));
     const temp = water ?? (Number.isFinite(a.current_temperature) ? a.current_temperature : null);
     const target = Number.isFinite(a.temperature) ? a.temperature : null;
+    // A heater without a target (a switch, a plug) gives nothing to heat up to: no section.
+    if (target === null) return null;
     const pos = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
     const volume = pos(c.volume, 1200);
     const cop = pos(c.cop, 1);
@@ -878,7 +880,7 @@ export class PoolCard extends HTMLElement {
     const kwh = (deg) => (volume * deg) / 860 / cop;
     const gap = temp !== null && target !== null ? Math.max(0, (target - temp) / f) : null;
     const on = valid(m.hp) && m.hp.state !== "off";
-    const ready = gap !== null && gap <= 0.25 / f;
+    const ready = gap !== null && gap <= 0.25;
     const ps = this._s(c.price_entity);
     const price = ps ? num(ps) : Number.isFinite(Number(c.price)) && c.price !== "" && c.price !== undefined ? Number(c.price) : null;
     return {

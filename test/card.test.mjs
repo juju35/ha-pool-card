@@ -865,3 +865,9 @@ test("spa heating: at temperature, a heat pump's COP, a known rate, hidden for a
   assert.doesNotMatch(html(newCard({ ...spaConfig, show_spa_heat: false }, makeHass(spaHeating))), /Heating &amp; bath/);
   assert.doesNotMatch(html(newCard(poolConfig)), /Heating &amp; bath/);
 });
+
+test("spa heating: no section for a heater without a target", () => {
+  const card = newCard({ ...spaConfig, collapsed: [] }, makeHass({ "climate.spa_chauffage": { state: "heat", attributes: { hvac_modes: ["off", "heat"], hvac_action: "heating" } } }));
+  assert.equal(card._spaHeatModel(card._m), null);
+  assert.doesNotMatch(html(card), /Heating &amp; bath/);
+});
