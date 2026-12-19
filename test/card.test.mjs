@@ -859,7 +859,7 @@ test("spa heating: at temperature, a heat pump's COP, a known rate, hidden for a
   const s = ready._spaHeatModel(ready._m);
   assert.equal(s.ready, true);
   assert.equal(Math.round(s.bath * 1000) / 1000, Math.round((1200 / 860 / 3) * 1000) / 1000);
-  assert.match(html(ready), /tile ok"[^]*?At temperature/);
+  assert.match(html(ready), /tile ok"[\s\S]*?At temperature/);
   const slow = newCard({ ...spaConfig, heating_rate: 1 }, makeHass(spaHeating));
   assert.equal(slow._spaHeatModel(slow._m).readyIn, 3.5);
   assert.doesNotMatch(html(newCard({ ...spaConfig, show_spa_heat: false }, makeHass(spaHeating))), /Heating &amp; bath/);
