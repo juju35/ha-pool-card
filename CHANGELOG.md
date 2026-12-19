@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 - 2026-12-19
+
+### Features
+- **Spa heating and the cost of a bath**: a spa with a heater gets a *Heating & bath* section — when it will be at temperature (*Ready in 2 hr 2 min*, from the heater's power and the water volume, a measured `heating_rate`, or the device's power sensor while it heats), the energy and the price of the heat-up to the target and of a bath (the degrees a bath loses, reheated), and the filtration of the day against its target. Options `volume`, `heater_power`, `heating_rate`, `cop` (heat pump), `bath_drop`, `price` / `price_entity` and `show_spa_heat`, in the visual editor and in every language; the section folds like the others (`collapsed: [spa_heat]`).
+
 ## 1.7.0 - 2026-12-10
 
 ### Features

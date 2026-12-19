@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { devices, entities, hotTubConfig, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, states } from "../scripts/mock-states.mjs";
+import { devices, entities, hotTubConfig, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, states } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 
 const pc = load();
@@ -837,4 +837,31 @@ test("visual editor: schema, labels and helpers set again once the language's tr
   } finally {
     Object.assign(pc.STRINGS.fr, fr);
   }
+});
+
+test("spa heating: when it is at temperature, the heat-up and a bath in kWh and in money", () => {
+  const card = newCard({ ...spaConfig, volume: 1500, price: 0.25, collapsed: [] }, makeHass(spaHeating));
+  const s = card._spaHeatModel(card._m);
+  // 3 kW into 1500 L: 1.72 °C an hour; 3.5 °C to go.
+  assert.equal(Math.round(s.readyIn * 60), 122);
+  assert.equal(Math.round(s.heatUp * 100) / 100, 6.1, "1500 L × 3.5 °C / 860");
+  assert.equal(Math.round(s.bath * 100) / 100, 1.74, "1 °C reheated");
+  const h = html(card);
+  assert.match(h, /Heating &amp; bath/);
+  assert.match(h, /Ready in 2 hr 2 min/);
+  assert.match(h, /6\.1 kWh · €1\.53/);
+  assert.match(h, /1\.7 kWh · €0\.44/);
+  assert.match(h, /34\.5 °C → 38\.0 °C/);
+});
+
+test("spa heating: at temperature, a heat pump's COP, a known rate, hidden for a pool or with show_spa_heat false", () => {
+  const ready = newCard({ ...spaConfig, collapsed: [], heating_rate: 2, cop: 3 }, makeHass({ "sensor.spa_temperature": { state: "37.9" } }));
+  const s = ready._spaHeatModel(ready._m);
+  assert.equal(s.ready, true);
+  assert.equal(Math.round(s.bath * 1000) / 1000, Math.round((1200 / 860 / 3) * 1000) / 1000);
+  assert.match(html(ready), /tile ok"[^]*?At temperature/);
+  const slow = newCard({ ...spaConfig, heating_rate: 1 }, makeHass(spaHeating));
+  assert.equal(slow._spaHeatModel(slow._m).readyIn, 3.5);
+  assert.doesNotMatch(html(newCard({ ...spaConfig, show_spa_heat: false }, makeHass(spaHeating))), /Heating &amp; bath/);
+  assert.doesNotMatch(html(newCard(poolConfig)), /Heating &amp; bath/);
 });

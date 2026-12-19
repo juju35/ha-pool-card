@@ -13,7 +13,7 @@ export const ENERGY_ROLES = ["power", "energy"];
 export const SETPOINT_ROLES = ["ph_setpoint", "orp_setpoint"];
 export const ROLES = [...SENSOR_ROLES, ...SETPOINT_ROLES, ...EQUIPMENT_ROLES, ...ENERGY_ROLES];
 export const DEFAULT_COLLAPSED = ["equipment", "controller"];
-export const SECTIONS = ["advice", "filtration", "robot", "equipment", "controller"];
+export const SECTIONS = ["advice", "spa_heat", "filtration", "robot", "equipment", "controller"];
 
 // Role of an entity from its domain, device class, unit and names (entity id, translation key, names): the
 // integrations name them in English (iopool, ScreenLogic, IntelliCenter, OmniLogic, iAquaLink…), ESPHome and template
