@@ -7,6 +7,7 @@ import { DEFAULT_COLLAPSED, METRIC_ROLES, SENSOR_ROLES, autoDevice, deviceName, 
 import { saunaSetupOf, sessionHours } from "./sauna.js";
 import { RANK, levelOf, rangeOf, scaleOf, tdsRange, trackOf, worst } from "./water-quality.js";
 import { HISTORY_MS, coverInfo, heating, isOffOption, isOn, midnight, pumpOn, runHours, speedsOf } from "./equipment.js";
+import { climateKeyOf, forecastBefore, heatKeyOf, historyPoints, mappingOf, mappingsOf, readMapping, readTime } from "./availability.js";
 import { FIRE, isNight, lawnSvg, saunaSvg, sceneSvg } from "./animated-water.js";
 import { BASE_STYLE, FULL_STYLE, MINI_STYLE } from "./styles.js";
 import { rcMorph } from "./in-place-redraw.js";
@@ -182,7 +183,11 @@ export class PoolCard extends HTMLElement {
     const ids = [...Object.values(setup.roles), ...this._listIds()];
     if (setup.roles.robot) ids.push(...Object.values(robotParts(h, setup.roles.robot)));
     const rt = this._runtime(setup.roles);
-    return [h.entities, h.devices, h.language, h.locale, h.themes?.darkMode, rt === null ? null : Math.round(rt * 60), ...ids.map((id) => h.states[id])];
+    // The controller's times (time left, age of its last update) move on their own: redrawn every minute.
+    const avail = this._availConfig();
+    if (avail) ids.push(...["state", "reason", "resume", "ready_time", "updated"].flatMap((k) => mappingsOf(avail[k])).map((x) => x.entity));
+    const minute = avail ? Math.floor(Date.now() / 60000) : null;
+    return [h.entities, h.devices, h.language, h.locale, h.themes?.darkMode, minute, rt === null ? null : Math.round(rt * 60), ...ids.map((id) => h.states[id])];
   }
 
   // The entities of the YAML lists (controller details, extra controls): an entity id, or `{ entity, name, icon }`.
@@ -939,6 +944,181 @@ export class PoolCard extends HTMLElement {
     return this._section("advice", ICONS.advice, this._t("advice"), `<div class="advice">${items.join("")}</div>`, count);
   }
 
+  // The water of a spa against its heater's target: `gap` in °C still to gain, `ready` within 0.25 °C.
+  _spaTemps(m) {
+    const a = m.hp?.attributes || {};
+    const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
+    const f = /F/.test(unit) ? 1.8 : 1;
+    const water = num(this._s(m.roles.water_temperature));
+    const temp = water ?? (Number.isFinite(a.current_temperature) ? a.current_temperature : null);
+    const target = Number.isFinite(a.temperature) ? a.temperature : null;
+    const gap = temp !== null && target !== null ? Math.max(0, (target - temp) / f) : null;
+    return { unit, f, temp, target, gap, ready: gap !== null && gap <= 0.25 };
+  }
+
+  // `availability` (YAML only): what an external heating controller tells about the spa. `true` or an object.
+  _availConfig() {
+    const a = this._config?.availability;
+    return a === true ? {} : a && typeof a === "object" && !Array.isArray(a) ? a : null;
+  }
+
+  // The heating state (the controller's entity, else the thermostat's action), the controller's own ready time, and
+  // how old its data is. Nothing is deduced beyond them: a suspension is only ever the controller's word.
+  _availModel(m) {
+    const c = this._availConfig();
+    if (!c || m.kind !== "spa") return null;
+    const map = mappingOf(c.state) || (m.roles.heat_pump ? { entity: m.roles.heat_pump } : null);
+    const read = map ? readMapping(this._hass, map) : { status: "unknown" };
+    const d = domainOf(map?.entity);
+    let key = read.status;
+    let raw = "";
+    if (key === "ok") {
+      key = d === "climate" && !map.attribute ? climateKeyOf(read.s) : heatKeyOf(read.value, d, c.states);
+      // Neither heating nor told why: compared with the target, when both temperatures are known.
+      if (key === "idle") {
+        const { gap, ready } = this._spaTemps(m);
+        if (gap !== null) key = ready ? "holding" : "waiting";
+      }
+      if (!key) {
+        key = "raw";
+        raw = d === "climate" && !map.attribute ? humanize(read.s.attributes.hvac_action) : this._mappedText(read, map);
+      }
+    }
+    const upMap = mappingOf(c.updated);
+    const updated = upMap ? (readTime(readMapping(this._hass, upMap), upMap)?.at ?? null) : null;
+    const limit = Number(c.stale_after);
+    const stale = updated !== null && limit > 0 && Date.now() - updated > limit * 60000;
+    const readyMap = mappingOf(c.ready_time);
+    const readyRead = readyMap ? readMapping(this._hass, readyMap) : null;
+    const label = key === "raw" ? raw : this._t({ waiting: "heat_waiting", suspended: "heat_suspended", holding: "heat_holding" }[key] || key);
+    const av = { c, map, key, label, stale, upMap, updated, readyMap, readyRead, ready: readyMap ? readTime(readyRead, readyMap) : null };
+    av.shift = this._forecastShift(av);
+    return av;
+  }
+
+  // The value of a mapping as text: an entity's state as Home Assistant writes it, an attribute as it is.
+  _mappedText({ s, value }, map) {
+    if (!map.attribute) return this._stateText(s);
+    if (typeof value === "boolean") return this._t(value ? "on" : "off");
+    if (typeof value === "number") return `${fmtNum(value, Number.isInteger(value) ? 0 : Math.min(2, String(value).split(".")[1]?.length || 1), this._locale())}${map.unit ? ` ${map.unit}` : ""}`;
+    const text = Array.isArray(value) ? value.filter((x) => typeof x !== "object").join(", ") : String(value);
+    return /^[a-z0-9]+(_[a-z0-9]+)*$/.test(text) ? humanize(text) : text;
+  }
+
+  // A date and time in the user's time zone and 12 / 24 h format, its day when it is not today.
+  _when(at) {
+    const l = this._hass.locale || {};
+    const timeZone = l.time_zone === "server" ? this._hass.config?.time_zone : undefined;
+    const loc = this._locale();
+    const day = (x) => new Intl.DateTimeFormat("en", { timeZone, dateStyle: "short" }).format(x);
+    const time = { timeZone, hour: "2-digit", minute: "2-digit", ...({ 12: { hour12: true }, 24: { hourCycle: "h23" } }[l.time_format] || {}) };
+    return new Intl.DateTimeFormat(loc, day(at) === day(Date.now()) ? time : { ...time, weekday: "short", day: "numeric", month: "short" }).format(at);
+  }
+
+  // How the controller's ready time moved since it last suspended or resumed the heating, read from the history of
+  // both entities (24 h). Only for a state entity and a timestamp sensor: anything else has no comparable history.
+  _forecastShift(av) {
+    const { map, readyMap } = av;
+    if (!map || !readyMap || av.stale || map.attribute || readyMap.attribute || domainOf(map.entity) === "climate" || domainOf(readyMap.entity) !== "sensor") return null;
+    if (!Number.isFinite(av.ready?.at) || ["unknown", "unavailable"].includes(av.key) || typeof this._hass.callWS !== "function") return null;
+    const now = Date.now();
+    const a = this._hass.states[map.entity];
+    const b = this._hass.states[readyMap.entity];
+    const id = [a.entity_id, a.state, a.last_changed, b.entity_id, b.state].join("|");
+    if (this._shift?.id !== id || now - this._shift.at >= HISTORY_MS) this._fetchShift(id, a, b, av.c.states, now);
+    const s = this._shift?.id === id ? this._shift.value : null;
+    return s && Math.abs(av.ready.at - s.before) >= 60000 ? s : null;
+  }
+
+  _fetchShift(id, a, b, states, now) {
+    if (this._shiftLoading) return;
+    this._shiftLoading = true;
+    const d = domainOf(a.entity_id);
+    Promise.resolve(
+      this._hass.callWS({
+        type: "history/history_during_period",
+        start_time: new Date(now - 24 * 3.6e6).toISOString(),
+        end_time: new Date(now).toISOString(),
+        entity_ids: [a.entity_id, b.entity_id],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      }),
+    )
+      .then((res) => {
+        // The live state too: the recorder may not have written it yet.
+        const list = historyPoints([...(res?.[a.entity_id] || []), { state: a.state, last_changed: a.last_changed }]);
+        this._shift = { id, at: now, value: forecastBefore(list, historyPoints(res?.[b.entity_id]), (s) => heatKeyOf(s, d, states) === "suspended") };
+      })
+      .catch(() => {
+        // No history (recorder excluded…): nothing shown, tried again later.
+        this._shift = { id, at: now, value: null };
+      })
+      .finally(() => {
+        this._shiftLoading = false;
+        this._lastDeps = null;
+        if (this._hass) this.hass = this._hass;
+      });
+  }
+
+  // The availability section, read only: the heating state and the controller's ready time as tiles, then the reason,
+  // the resume conditions, the shift of the forecast and the last update as rows.
+  _availability(av) {
+    if (!av) return "";
+    const loc = this._locale();
+    const cls = { heating: "warn", holding: "ok", waiting: "active" }[av.key] || "idle";
+    const tiles = [
+      av.stale
+        ? this._infoTile(av.map?.entity, ICONS.thermometer, this._t("heating_state"), this._t("stale"), "warn", this._t("last_known", { state: av.label }))
+        : this._infoTile(av.map?.entity, ICONS.thermometer, this._t("heating_state"), av.label, cls),
+    ];
+    if (av.readyMap) {
+      const r = av.ready;
+      let value = this._t(av.readyRead.status === "unavailable" ? "unavailable" : "unknown");
+      let sub = this._t(r ? "per_controller" : "not_given");
+      if (av.stale) [value, sub] = [this._t("unknown"), this._t("stale")];
+      else if (r?.text) value = r.text;
+      else if (Number.isFinite(r?.hours)) value = fmtHours(r.hours, loc);
+      else if (r) {
+        const left = (r.at - Date.now()) / 3.6e6;
+        value = left > 0 ? `${this._when(r.at)} · ${fmtHours(left, loc)}` : this._when(r.at);
+        if (left <= 0) sub = this._t("time_passed");
+      }
+      tiles.push(this._infoTile(av.readyMap.entity, ICONS.timer, this._t("next_available"), value, r && !av.stale ? "active" : "idle", sub));
+    }
+    const rows = [];
+    const text = (v) => `<span class="v">${esc(v)}</span>`;
+    // Why it does not heat: not while it does, nor from data too old to tell.
+    if (!av.stale && !["heating", "holding", "off"].includes(av.key)) {
+      for (const [k, key] of [["reason", "suspension_reason"], ["resume", "resume_when"]]) {
+        const list = mappingsOf(av.c[k]);
+        const titled = list.length > 1 || list.some((x) => typeof x.name === "string" && x.name);
+        if (titled) rows.push(`<div class="note">${esc(this._t(key))}</div>`);
+        for (const x of list) {
+          const read = readMapping(this._hass, x);
+          const label = !titled ? this._t(key) : typeof x.name === "string" && x.name ? x.name : read.s?.attributes?.friendly_name || x.entity;
+          const icon = typeof x.icon === "string" && x.icon ? x.icon : k === "reason" ? ICONS.info : detailIcon(read.s, domainOf(x.entity));
+          const value = read.status !== "ok" ? this._chip("idle", this._t(read.status)) : domainOf(x.entity) === "binary_sensor" && !x.attribute ? this._detailValue(read.s) : text(this._mappedText(read, x));
+          rows.push(this._detailRow(x.entity, icon, label, value));
+        }
+      }
+    }
+    if (av.shift && av.ready.at > Date.now()) {
+      const h = (av.ready.at - av.shift.before) / 3.6e6;
+      const moved = `${this._when(av.shift.before)} → ${this._when(av.ready.at)} (${h < 0 ? "−" : "+"}${fmtHours(Math.abs(h), loc)})`;
+      rows.push(this._detailRow(av.readyMap.entity, ICONS.timer, this._t(av.shift.suspended ? "since_suspended" : "since_resumed"), text(moved)));
+    }
+    if (av.upMap) rows.push(this._detailRow(av.upMap.entity, ICONS.timer, this._t("last_update"), av.updated === null ? this._chip("idle", this._t("unknown")) : text(this._when(av.updated))));
+    if (av.ready && !av.stale) rows.push(`<div class="note">${esc(this._t("forecast_note"))}</div>`);
+    const body = `<div class="availability controller"><div class="tiles">${tiles.join("")}</div>${rows.join("")}</div>`;
+    return this._section("availability", ICONS.spa, this._t("availability"), body);
+  }
+
+  // A read-only tile: a label, a value and a line under it; a click on its label opens the entity's history.
+  _infoTile(entity, icon, label, value, cls = "", sub = "") {
+    return `<div class="tile ${cls}"><div class="k${entity ? " clickable" : ""}"${entity ? ` role="button" tabindex="0" data-entity="${esc(entity)}"` : ""}>${svgIcon(icon)}<span>${esc(label)}</span></div><div class="v">${esc(value)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+  }
+
   // The spa's heating and the cost of a bath (a spa with a heater): when it is at temperature at the rate the heater
   // warms the water (`heating_rate` in °/h, else `heater_power` kW into `volume` L, 3 kW and 1200 L by default:
   // 860 / volume × power), the energy (and the price) to bring it to its target and the energy of a bath (the
@@ -947,12 +1127,7 @@ export class PoolCard extends HTMLElement {
   _spaHeatModel(m) {
     const c = this._config;
     if (m.kind !== "spa" || !m.hp || c.show_spa_heat === false) return null;
-    const a = m.hp.attributes || {};
-    const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
-    const f = /F/.test(unit) ? 1.8 : 1;
-    const water = num(this._s(m.roles.water_temperature));
-    const temp = water ?? (Number.isFinite(a.current_temperature) ? a.current_temperature : null);
-    const target = Number.isFinite(a.temperature) ? a.temperature : null;
+    const { unit, f, temp, target, gap, ready } = this._spaTemps(m);
     // A heater without a target (a switch, a plug) gives nothing to heat up to: no section.
     if (target === null) return null;
     const pos = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
@@ -962,9 +1137,7 @@ export class PoolCard extends HTMLElement {
     const power = heating(m.hp) && num(this._s(m.roles.power)) > 500 ? num(this._s(m.roles.power)) / 1000 : pos(c.heater_power, 3);
     const rate = (pos(c.heating_rate, 0) ? Number(c.heating_rate) / f : (860 / volume) * power * cop) || null;
     const kwh = (deg) => (volume * deg) / 860 / cop;
-    const gap = temp !== null && target !== null ? Math.max(0, (target - temp) / f) : null;
     const on = valid(m.hp) && m.hp.state !== "off";
-    const ready = gap !== null && gap <= 0.25;
     const ps = this._s(c.price_entity);
     const price = ps ? num(ps) : Number.isFinite(Number(c.price)) && c.price !== "" && c.price !== undefined ? Number(c.price) : null;
     return {
@@ -980,7 +1153,9 @@ export class PoolCard extends HTMLElement {
     };
   }
 
-  _spaHeat(m) {
+  // With `availability`, the time to temperature is named an estimate of the card and follows the controller: given while
+  // it heats, counted from the start of the heating while it waits, none when it is suspended, unknown or out of date.
+  _spaHeat(m, av = null) {
     const s = this._spaHeatModel(m);
     if (!s) return "";
     const loc = this._locale();
@@ -994,14 +1169,17 @@ export class PoolCard extends HTMLElement {
       }
     };
     const energy = (kwh) => [`${fmtNum(kwh, kwh < 10 ? 1 : 0, loc)} kWh`, money(kwh)].filter(Boolean).join(" · ");
-    const tile = (entity, icon, label, value, cls = "", sub = "") =>
-      `<div class="tile ${cls}"><div class="k${entity ? " clickable" : ""}"${entity ? ` role="button" tabindex="0" data-entity="${esc(entity)}"` : ""}>${svgIcon(icon)}<span>${esc(label)}</span></div><div class="v">${esc(value)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+    const tile = (...a) => this._infoTile(...a);
     const deg = (v) => `${fmtNum(v, 1, loc)} ${s.unit}`;
     const range = s.temp !== null && s.target !== null ? `${deg(s.temp)} → ${deg(s.target)}` : "";
     const tiles = [];
-    if (!s.on) tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), this._t("heater_off"), "idle", range));
-    else if (s.ready) tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), this._t("at_temperature"), "ok", s.target !== null ? deg(s.target) : ""));
-    else tiles.push(tile(r.heat_pump, ICONS.timer, this._t("ready_at"), s.readyIn !== null ? this._t("ready_in", { time: fmtHours(s.readyIn, loc) }) : "—", "warn", range));
+    const readyLabel = this._t(av ? "ready_estimate" : "ready_at");
+    const pending = av && !av.stale && ["waiting", "idle"].includes(av.key);
+    if (!s.on) tiles.push(tile(r.heat_pump, ICONS.timer, readyLabel, this._t("heater_off"), "idle", range));
+    else if (s.ready) tiles.push(tile(r.heat_pump, ICONS.timer, readyLabel, this._t("at_temperature"), "ok", s.target !== null ? deg(s.target) : ""));
+    else if (av && !pending && (av.stale || av.key !== "heating")) tiles.push(tile(r.heat_pump, ICONS.timer, readyLabel, this._t("no_estimate"), "idle", av.stale ? this._t("stale") : av.label));
+    else if (pending) tiles.push(tile(r.heat_pump, ICONS.timer, readyLabel, fmtHours(s.readyIn, loc), "idle", this._t("once_heating")));
+    else tiles.push(tile(r.heat_pump, ICONS.timer, readyLabel, s.readyIn !== null ? this._t("ready_in", { time: fmtHours(s.readyIn, loc) }) : "—", "warn", range));
     tiles.push(tile(null, ICONS.flash, this._t("heat_up"), s.heatUp > 0 ? energy(s.heatUp) : "—", s.heatUp > 0 ? "active" : "idle", s.heatUp > 0 ? this._t("to_target") : this._t("at_temperature")));
     tiles.push(tile(null, ICONS.cash, this._t("bath_cost"), energy(s.bath), "active", this._t("bath_reheat", { deg: deg(Number(this._config.bath_drop) > 0 ? Number(this._config.bath_drop) : /F/.test(s.unit) ? 1.8 : 1) })));
     const rt = this._runtime(r);
@@ -1154,30 +1332,39 @@ export class PoolCard extends HTMLElement {
     return this._section("equipment", ICONS.tools, this._t("equipment"), `<div class="tiles">${tiles.join("")}</div>`);
   }
 
+  _chip(cls, text) {
+    return `<span class="chip ${cls}"><span class="dot"></span><span class="chip-text">${esc(text)}</span></span>`;
+  }
+
+  // The state of an entity as text: a number with its unit, else as Home Assistant writes it.
+  _stateText(s) {
+    const v = Number.isFinite(Number(s.state)) ? num(s) : null;
+    const unit = s.attributes?.unit_of_measurement || "";
+    if (v !== null) return `${fmtNum(v, Number.isInteger(v) ? 0 : Math.min(2, String(s.state).split(".")[1]?.length || 1), this._locale())}${unit ? ` ${unit}` : ""}`;
+    return typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : humanize(s.state);
+  }
+
+  // The value of a details row: a pill in its state's colour for a binary sensor, else its text.
+  _detailValue(s) {
+    if (domainOf(s.entity_id) !== "binary_sensor") return `<span class="v">${esc(this._stateText(s))}</span>`;
+    return this._chip(binaryCls(s), typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : this._t(s.state === "on" ? "on" : "off"));
+  }
+
+  _detailRow(entity, icon, label, value) {
+    return `<div class="row clickable" role="button" tabindex="0" data-entity="${esc(entity)}"><span class="k">${this._icon(icon)}<span>${esc(label)}</span></span>${value}</div>`;
+  }
+
   // `controller_entities`: the details of an external controller (a Bayrol, a dosing station…), read only and
   // folded by default under `controller_name`: connection, flow, filtration input, dosing rates… A binary sensor is a
   // pill in its state's colour, any other entity its value; a click opens its history.
   _controllerSection() {
     const items = this._list("controller_entities");
     if (!items.length) return "";
-    const loc = this._locale();
     const rows = items.map(({ entity, name, icon }) => {
       const s = this._s(entity);
-      const d = domainOf(entity);
       const label = typeof name === "string" && name ? name : s?.attributes?.friendly_name || entity;
-      const ic = typeof icon === "string" && icon ? icon : detailIcon(s, d);
-      let value;
-      if (!valid(s)) value = `<span class="chip idle"><span class="dot"></span><span class="chip-text">${esc(this._t("unavailable"))}</span></span>`;
-      else if (d === "binary_sensor") {
-        const text = typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : this._t(s.state === "on" ? "on" : "off");
-        value = `<span class="chip ${binaryCls(s)}"><span class="dot"></span><span class="chip-text">${esc(text)}</span></span>`;
-      } else {
-        const v = num(s);
-        const unit = s.attributes?.unit_of_measurement || "";
-        const text = v !== null ? `${fmtNum(v, Number.isInteger(v) ? 0 : Math.min(2, String(s.state).split(".")[1]?.length || 1), loc)}${unit ? ` ${unit}` : ""}` : typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(s) : humanize(s.state);
-        value = `<span class="v">${esc(text)}</span>`;
-      }
-      return `<div class="row clickable" role="button" tabindex="0" data-entity="${esc(entity)}"><span class="k">${this._icon(ic)}<span>${esc(label)}</span></span>${value}</div>`;
+      const ic = typeof icon === "string" && icon ? icon : detailIcon(s, domainOf(entity));
+      return this._detailRow(entity, ic, label, valid(s) ? this._detailValue(s) : this._chip("idle", this._t("unavailable")));
     });
     const title = typeof this._config.controller_name === "string" && this._config.controller_name.trim() ? this._config.controller_name.trim() : this._t("controller");
     return this._section("controller", ICONS.chip, title, `<div class="filtration controller">${rows.join("")}</div>`);
@@ -1198,7 +1385,9 @@ export class PoolCard extends HTMLElement {
       );
     }
     if (c.show_advice !== false) parts.push(this._advice(m));
-    parts.push(this._spaHeat(m));
+    const av = this._availModel(m);
+    parts.push(this._availability(av));
+    parts.push(this._spaHeat(m, av));
     if (c.show_filtration !== false) parts.push(this._filtration(m));
     parts.push(this._robotSection(m));
     if (c.show_equipment !== false) parts.push(this._equipment(m));

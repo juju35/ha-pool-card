@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { devices, entities, hotTubConfig, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, states } from "../scripts/mock-states.mjs";
+import { availabilityConfig, devices, entities, hotTubConfig, poolConfig, problems, pumpHistory, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, spaSuspended, states } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 
 const pc = load();
@@ -934,4 +934,132 @@ test("spa heating: no section for a heater without a target", () => {
   const card = newCard({ ...spaConfig, collapsed: [] }, makeHass({ "climate.spa_chauffage": { state: "heat", attributes: { hvac_modes: ["off", "heat"], hvac_action: "heating" } } }));
   assert.equal(card._spaHeatModel(card._m), null);
   assert.doesNotMatch(html(card), /Heating &amp; bath/);
+});
+
+// --- Issue #52: availability of a spa under an external heating controller ---
+// SmartTub's thermostat as Home Assistant builds it: always `heat`, hvac_action "heating" / "idle" from the heater's
+// ON / OFF and no hvac_action for anything else.
+const min = 60000;
+const iso = (ms) => new Date(Date.now() + ms).toISOString();
+const smartTub = (hvac_action, current_temperature = 36) => ({
+  "sensor.jacuzzi_temperature": { state: String(current_temperature) },
+  "climate.jacuzzi": { state: "heat", attributes: { hvac_modes: ["heat"], ...(hvac_action ? { hvac_action } : {}), current_temperature, temperature: 38.5, preset_mode: "none", min_temp: 18.5, max_temp: 40 } },
+});
+const fresh = { "sensor.regulation_maj": { state: iso(-min) }, "sensor.regulation_pret_a": { state: iso(150 * min + 20000) } };
+const section = (card, key) => html(card).split(`data-section="${key}"`)[1]?.split('data-section="')[0] ?? "";
+const avCard = (availability, overrides = {}, hass = makeHass({ ...smartTub("heating"), ...fresh, ...overrides })) => newCard({ ...availabilityConfig, availability }, hass);
+
+test("issue #52: no availability section, and the heating section unchanged, without the option", () => {
+  const out = html(newCard({ ...hotTubConfig, collapsed: [] }, makeHass(smartTub("heating"))));
+  assert.doesNotMatch(out, /data-section="availability"|estimate/);
+  assert.match(out, /<span>Ready<\/span>/);
+  assert.equal(newCard({ ...spaConfig, kind: "pool", availability: true })._availModel({ kind: "pool", roles: {} }), null, "a spa only");
+});
+
+test("issue #52: the heating state of a SmartTub thermostat comes from its hvac_action, never from its mode", () => {
+  const key = (o) => {
+    const c = avCard(true, o);
+    return c._availModel(c._m).key;
+  };
+  assert.equal(key(smartTub("heating")), "heating");
+  assert.equal(key(smartTub("idle", 36)), "waiting");
+  assert.equal(key(smartTub("idle", 38.5)), "holding");
+  assert.equal(key(smartTub(null)), "unknown", "heat mode without an action is not heating");
+  assert.equal(key({ "climate.jacuzzi": { state: "unavailable", attributes: {} } }), "unavailable");
+  // Nothing mapped: no reason, no ready time.
+  const s = section(avCard(true, smartTub("idle")), "availability");
+  assert.match(s, /Waiting/);
+  assert.doesNotMatch(s, /Reason|Resumes when|Next availability|Last update/);
+});
+
+test("issue #52: a suspended controller: reason, resume conditions, its ready time, and no estimate of the card", () => {
+  const card = avCard(availabilityConfig.availability, spaSuspended);
+  const s = section(card, "availability");
+  assert.match(s, /Suspended/);
+  assert.match(s, /<span>Reason<\/span><\/span><span class="v">Peak tariff until 17:00<\/span>/);
+  assert.match(s, /Resumes when[\s\S]*<span>Off-peak tariff<\/span>[\s\S]*>Off<[\s\S]*<span>Available power<\/span><\/span><span class="v">1.2 kW/);
+  assert.match(s, /Next availability[\s\S]* · 2 hr 30 min<\/div><div class="s">Given by the controller/);
+  assert.match(s, /not a guarantee/);
+  assert.match(section(card, "spa_heat"), /Ready \(card estimate\)<\/span><\/div><div class="v">No estimate<\/div><div class="s">Suspended/);
+  // Read only: no command in the section.
+  assert.doesNotMatch(s, /<button/);
+});
+
+test("issue #52: the card's estimate follows the controller: given while heating, from the start of the heating while waiting", () => {
+  const states = { boost: "heating", eco_wait: "waiting" };
+  const heat = (state, extra = {}) => section(avCard({ state: "sensor.regulation_etat", states, ...extra }, { "sensor.regulation_etat": { state } }), "spa_heat");
+  assert.match(heat("boost"), /card estimate\)<\/span><\/div><div class="v">Ready in/);
+  assert.match(heat("Eco wait"), /card estimate\)[\s\S]*?Once heating starts/);
+  for (const [state, label] of [["unknown", "Unknown"], ["unavailable", "Unavailable"], ["locked_out", "Locked out"], ["holding", "Holding temperature"]]) assert.match(heat(state), new RegExp(`No estimate</div><div class="s">${label}`), state);
+  // A relay that is off only says that the spa does not heat.
+  const relay = avCard({ state: "switch.jacuzzi_jets_2" });
+  assert.equal(relay._availModel(relay._m).key, "waiting");
+});
+
+test("issue #52: stale only from a timestamp of the controller past the threshold, never from an unchanged state", () => {
+  const cfg = availabilityConfig.availability;
+  const old = { "sensor.regulation_maj": { state: iso(-20 * min) }, "sensor.regulation_etat": { state: "heating", attributes: {} } };
+  const card = avCard(cfg, old);
+  assert.match(section(card, "availability"), /Out-of-date data<\/div><div class="s">Last known: Heating/);
+  assert.doesNotMatch(section(card, "availability"), /2 hr 30 min/);
+  assert.match(section(card, "spa_heat"), /No estimate<\/div><div class="s">Out-of-date data/);
+  // last_changed of the mocks is months old: not stale without the threshold or the timestamp.
+  for (const c of [{ ...cfg, stale_after: undefined }, { ...cfg, updated: undefined }]) assert.doesNotMatch(html(avCard(c, old)), /Out-of-date/);
+  assert.match(section(avCard(cfg, { "sensor.regulation_maj": { state: "unknown" } }), "availability"), /Last update<\/span><\/span><span class="chip idle">[\s\S]*?Unknown/);
+});
+
+test("issue #52: the controller's ready time: a timestamp, a duration with its unit, a helper, unknown, past", () => {
+  const read = (state, attributes = {}, map = {}) => {
+    const m = { entity: "sensor.x", ...map };
+    return plain(pc.readTime(pc.readMapping({ states: { [m.entity]: { entity_id: m.entity, state, attributes } } }, m), m));
+  };
+  assert.deepEqual(read("2026-12-25T18:00:00+00:00"), { at: Date.UTC(2026, 11, 25, 18) });
+  assert.deepEqual(read("90", { unit_of_measurement: "min" }), { hours: 1.5 });
+  assert.deepEqual(read("0", { unit_of_measurement: "min" }), { hours: 0 });
+  assert.equal(read("90"), null, "a number without a unit is not guessed");
+  assert.deepEqual(read("on", { eta: 45 }, { attribute: "eta", unit: "min" }), { hours: 0.75 });
+  assert.deepEqual(read("2026-12-25 18:00:00", { has_date: true, has_time: true, timestamp: 1000 }, { entity: "input_datetime.x" }), { at: 1000000 });
+  assert.deepEqual(read("18:00:00", { has_date: false, has_time: true, timestamp: 64800 }, { entity: "input_datetime.x" }), { text: "18:00" });
+  const tile = (state) => section(avCard({ ready_time: "sensor.regulation_pret_a" }, { "sensor.regulation_pret_a": { state } }), "availability");
+  assert.match(tile("unknown"), /Unknown<\/div><div class="s">Not given by the controller/);
+  assert.match(tile("unavailable"), /Unavailable<\/div><div class="s">Not given by the controller/);
+  assert.match(tile(iso(-5 * min)), /This time has passed/);
+  assert.match(section(avCard({ ready_time: "sensor.nowhere" }), "availability"), /Unavailable/);
+});
+
+test("issue #52: the shift of the controller's ready time since the suspension, from its history", async () => {
+  const at = (m) => Date.now() + m * min;
+  const now = { "sensor.regulation_etat": { state: "suspended", last_changed: new Date(at(-30)).toISOString() } };
+  const history = {
+    "sensor.regulation_etat": [{ s: "heating", lu: at(-600) / 1000 }, { s: "unavailable", lu: at(-60) / 1000 }, { s: "heating", lu: at(-58) / 1000 }],
+    "sensor.regulation_pret_a": [{ s: iso(60 * min), lu: at(-600) / 1000 }, { s: iso(150 * min), lu: at(-30) / 1000 }],
+  };
+  const hass = makeHass({ ...smartTub("idle"), ...fresh, ...now });
+  hass.callWS = async (msg) => (hass.ws.push(msg), history);
+  const card = avCard(availabilityConfig.availability, {}, hass);
+  assert.doesNotMatch(html(card), /Since it was suspended/);
+  await tick();
+  assert.match(section(card, "availability"), /Since it was suspended<\/span><\/span><span class="v">[^<]* → [^<]* \(\+1 hr 30 min\)/);
+  const asked = hass.ws.filter((x) => x.entity_ids.includes("sensor.regulation_pret_a"));
+  assert.equal(asked.length, 1);
+  // Nothing to compare: no change of the suspension, or a forecast already past then.
+  const susp = (s) => s === "suspended";
+  assert.equal(pc.forecastBefore([{ s: "suspended", t: 1 }, { s: "unknown", t: 2 }, { s: "suspended", t: 3 }], [], susp), null);
+  assert.equal(pc.forecastBefore([{ s: "heating", t: 1 }, { s: "suspended", t: 9e6 }], [{ s: new Date(5e6).toISOString(), t: 1 }], susp), null);
+});
+
+test("issue #52: texts of the controller are escaped, its entities redraw the card", () => {
+  const cfg = availabilityConfig.availability;
+  const o = { "sensor.regulation_etat": { state: "suspended", attributes: { reason: "<img src=x>" } } };
+  const card = avCard(cfg, o);
+  assert.match(html(card), /&lt;img src=x&gt;/);
+  assert.doesNotMatch(html(card), /<img src=x>/);
+  card.hass = makeHass({ ...smartTub("heating"), ...fresh, "sensor.regulation_etat": { state: "heating", attributes: { reason: "old" } } });
+  assert.doesNotMatch(section(card, "availability"), /Reason|old/, "no reason once it heats");
+});
+
+test("controller details: a timestamp is shown as Home Assistant writes it, not its year", () => {
+  const hass = makeHass({}, { formatEntityState: (s) => `formatted ${s.state}` });
+  const out = html(newCard({ ...hotTubConfig, controller_entities: ["sensor.regulation_maj"], collapsed: [] }, hass));
+  assert.match(out, /<span class="v">formatted 2026-/);
 });

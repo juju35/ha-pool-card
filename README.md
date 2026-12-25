@@ -49,6 +49,7 @@ The cards work on top of the integrations you already use — [iopool](https://g
 - Electrical consumption (`power`, `energy`): the real-time power of the pool (which also confirms the filtration is running) and the cumulative energy, shown in the filtration section, discovered from the device or set one by one
 - **Pool robot**: the robot crawls along the floor of the pool in the scene while it cleans, a dotted trail behind it; a *Robot* button starts it and sends it back; its section shows its state or cleaning mode, the time left of its cycle (a ring filling up when the cycle's length is known), Start / Pause / Return (those the robot supports), its cleaning modes as buttons, its filter basket and battery. A `vacuum` entity (MyDolphin Plus, Maytronics One, iAqualink Robots…) or a plug powering the robot in its automation mode, found on the pool's device or as the pool robot of its own, or set with `robot`
 - **Spa heating and the cost of a bath** (a spa with a heater): when it is at temperature at the heater's rate (`heater_power` into `volume`, or `heating_rate`; a power sensor while it heats), the energy and the price (`price` or `price_entity`) of the heat-up to the target and of a bath (the `bath_drop` degrees it loses, reheated; `cop` for a heat pump), and the filtration of the day
+- **Spa availability under an external controller** (`availability`, YAML only): what the heating is doing (*Heating*, *Waiting*, *Suspended*, *Holding temperature*), why it is suspended and when it resumes, and the **controller's own** next availability, named as such and never as a guarantee; the card's *Ready in* becomes *Ready (card estimate)* and is held while the controller suspends the heating, is unknown or out of date. Read only (see [Spa availability](#spa-availability))
 - **Sauna**: a heater (`climate`, or a `switch` / smart plug with `target_temperature`) with its temperature, humidity, door, time to temperature and session, found on a device named like a sauna or made by a sauna maker (Huum, Harvia, Tylö…) or set with `kind: sauna`. A wooden cabin in the header: the fire burns in the heater while it is on, the stones glow and steam rises while it heats; *Heating*, *Ready* or *Door open* in the pill, *Ready in 18 min* or the session's time left under the title, a progress bar to the target, target − / + and heater buttons, an alert when the door is open while it heats
 - **Controller details** (`controller_entities`, YAML only): a folded section named after your controller (`controller_name`) listing its read-only entities — connection, flow, filtration input, dosing rates… — a binary sensor as a pill in its state's colour (a lost connection or a problem in red), any other entity as its value; a click opens its history
 - Control buttons for the pump, the light, the heat pump, the cover, the electrolyser and the robot, plus **extra controls** of your own (`extra_controls`, YAML only: a second jet pump, a blower, interior and exterior lights…); heat pump target with − / + buttons (quick taps add up: the new target shows at once and a single command goes out 0.6 s after the last tap, a warning if it is not applied); stopping the pump while the heat pump heats (pump button, or the *off* option of its speed select) asks for a confirmation (popup at the top of the card, **Cancel** focused)
@@ -72,6 +73,7 @@ The card reads standard Home Assistant entities: any integration exposing them w
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/intellicenter.png" alt="" width="16"> [Pentair IntelliCenter](https://github.com/jlvaillant/intellicenter) (custom) | IntelliCenter | Water and air temperature, heaters, pump state (binary sensor; set the *Pool* body switch as `pump` to command it), lights, pH, ORP, salt |
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/omnilogic.png" alt="" width="16"> [Hayward OmniLogic](https://www.home-assistant.io/integrations/omnilogic/) (core) | OmniLogic, OmniHub | Water and air temperature, pH, ORP, salt level, filter pump (switch), chlorinator output (electrolyser) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/iaqualink.png" alt="" width="16"> [Jandy iAquaLink](https://www.home-assistant.io/integrations/iaqualink/) (core) | iAquaLink | Pool / spa heaters (climate), water and air temperature, pump and aux switches, lights |
+| [SmartTub](https://www.home-assistant.io/integrations/smarttub/) (core) | Hot tubs with a SmartTub module | The heater (`climate`: target, water temperature, *heating* or *idle*), pumps and jets, lights. It gives no suspension, reason or ready time: map those of your controller in [`availability`](#spa-availability) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/huum.png" alt="" width="16"> [Huum](https://www.home-assistant.io/integrations/huum/) (core) | Huum Drop, Steamer and Hive saunas | The sauna's heater (`climate`: on / off, target, its current temperature), its door, humidity and light |
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/harvia.png" alt="" width="16"> [Harvia Sauna](https://github.com/WiesiDeluxe/ha-harvia-sauna) (custom) | Harvia Xenio WiFi, Fenix (MyHarvia) | The heater (`climate` or `switch`), temperature and humidity, door, the session's time left |
 | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/mydolphin_plus.png" alt="" width="16"> [MyDolphin Plus](https://github.com/sh00t2kill/dolphin-robot), [Maytronics One](https://github.com/Jycreyn/maytronics-one-ha), <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/images/iaqualink.png" alt="" width="16"> [iAqualink Robots](https://github.com/galletn/iaqualink) (custom) | Maytronics Dolphin, Zodiac / Polaris robots | The pool robot (`vacuum`): its state, start, pause and return, the time left of its cycle, its cleaning mode, its filter basket |
@@ -291,15 +293,55 @@ target_temperature: 85
 | `cop` | both | `1` | Spa: the heat pump's coefficient of performance (1 for a resistance heater): the electricity is the heat divided by it |
 | `bath_drop` | both | `1` | Spa: degrees a bath loses (cover off, bathers), reheated: the energy of a bath |
 | `price` / `price_entity` | both | — | Spa: electricity price per kWh, a number or a sensor, for the heat-up and bath costs (in Home Assistant's currency) |
+| `availability` | both | — | **YAML only.** Spa: the *Availability* section, `true` (the state of the heater alone) or an object mapping the entities of an external heating controller (see [Spa availability](#spa-availability)) |
 | `show_filtration` | both | `true` | Filtration section |
 | `show_equipment` | both | `true` | Equipment section |
 | `show_robot` | both | `true` | The robot: its section, its button and its drawing in the scene |
 | `controller_name` | both | *Controller* | Title of the controller details section |
 | `controller_entities` | both | — | **YAML only.** The read-only entities of an external controller (connection, flow, filtration input, dosing rates…), in a section of their own folded by default: each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A binary sensor is a pill in its state's colour (red for a problem on or a lost connection, green when connected, the accent while it runs), any other entity its value with its unit; a click opens its history |
 | `extra_controls` | both | — | **YAML only.** More equipment buttons after the others, in the same style (full card and the mini card's detail view): each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A `light`, `switch`, `fan` or `input_boolean` is switched on and off (lit in the accent colour while on); a `button`, `input_button` or `script` is pressed. Without `icon`: a bulb for a light, a fan for a blower, a pump for jets, else a power icon |
-| `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `spa_heat`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
+| `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `availability`, `spa_heat`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_advice`, `show_filtration`, `show_equipment` and `collapsed` can be set on the mini card too, in YAML or in its visual editor) and switches back; a click outside the card also brings the compact view back. `false` removes the button |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
+
+### Spa availability
+
+For a spa whose heating is run by an external controller (a tariff or solar automation, a home energy manager…). Everything is optional; what is not mapped is not shown:
+
+```yaml
+type: custom:pool-card
+kind: spa
+heat_pump: climate.hot_tub
+availability:
+  state: sensor.spa_controller_state
+  states:
+    boost: heating
+    peak_tariff: suspended
+  reason:
+    entity: sensor.spa_controller_state
+    attribute: reason
+  resume:
+    - entity: binary_sensor.off_peak
+      name: Off-peak tariff
+    - entity: sensor.available_power
+      name: Available power
+  ready_time: sensor.spa_ready_at
+  updated: sensor.spa_controller_last_update
+  stale_after: 15
+```
+
+| Key | Description |
+|---|---|
+| `state` | The heating state. By default the heater's (`heat_pump`), from its `hvac_action` alone: heating; idle is *Holding temperature* at the target (within 0.25 °C) and *Waiting* below it; no action reported is *Unknown*. A thermostat never says *Suspended*: only a controller does |
+| `states` | What the controller's own values mean: each one to `heating`, `waiting`, `suspended`, `holding`, `idle` or `off` (quote `"on"` and `"off"`). Usual words (*heating*, *waiting*, *paused*, *suspended*, *holding*…) are known; any other value is shown as it is, without an estimate |
+| `reason`, `resume` | Why the heating is suspended and what it waits for: one entity or a list. Shown while it does not heat |
+| `ready_time` | The next availability **given by the controller**: a timestamp sensor, an `input_datetime`, or a duration with its unit (d, h, min or s). A clock time without a day is shown as it is; a number without a unit is *Unknown* |
+| `updated`, `stale_after` | The time of the controller's last update (a timestamp), and the minutes after which its data is *Out of date*. Without a timestamp nothing is called out of date: a state that has not changed can still be right |
+
+Each of `state`, `reason`, `resume`, `ready_time` and `updated` is an entity id, or `entity` with an optional `attribute` (and its `unit`); `reason` and `resume` also take a `name` and an `icon`. A SmartTub spa fault can be a reason: `entity: binary_sensor.hot_tub_error`, `attribute: error_title`.
+
+- The card's own estimate stays in *Heating & bath*, as *Ready (card estimate)*: a time while the spa heats, the length of the heat-up (*Once heating starts*) while it waits, *No estimate* when the heating is suspended, holding, unknown or out of date.
+- When `state` is an entity's state and `ready_time` a timestamp sensor, both recorded, the section also shows how the controller's time moved since the last suspension or resumption (24 h of history). The card's own estimate is not recorded, so it has no such line.
 
 ### Default ideal ranges
 
@@ -442,6 +484,14 @@ A hot tub (SmartTub style) with its chemistry measured by an external controller
 |---|---|---|
 | Light | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub.png" alt="hot tub card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub.png" alt="hot tub mini card" width="400"> |
 | Dark | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub-dark.png" alt="hot tub card dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub-dark.png" alt="hot tub mini card dark" width="400"> |
+
+### Hot tub under an external heating controller
+
+The heating suspended by the controller: its reason, what it waits for, the controller's ready time and last update; the card's own estimate is held:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-availability.png" alt="spa availability card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-availability-dark.png" alt="spa availability card dark" width="400"> |
 
 ### Sauna
 

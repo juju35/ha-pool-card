@@ -1,7 +1,7 @@
 // The README screenshots (PNG) and animations (GIF) rendered by scripts/screenshots.mjs.
 // Every capture has a twin in the other theme ("-dark" for a light capture, "-light" for a dark one)
 // that shows exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
-import { coverClosing, coverOpening, filtering, heatingState, hotTubConfig, lightOn, poolConfig, problems, robotConfig, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, spaJets } from "./mock-states.mjs";
+import { availabilityConfig, coverClosing, coverOpening, filtering, heatingState, hotTubConfig, lightOn, poolConfig, problems, robotConfig, saunaConfig, saunaDoor, saunaReady, spaConfig, spaHeating, spaJets, spaSuspended } from "./mock-states.mjs";
 
 const pair = (base, other = "dark") => [
   { ...base, theme: other === "dark" ? "light" : "dark" },
@@ -33,6 +33,9 @@ export const shots = [
   // its mini card (the compact view keeps its small drawn scene).
   ...pair({ file: "card-hot-tub", type: "pool-card", width: 460, config: hotTubConfig }),
   ...pair({ file: "mini-card-hot-tub", type: "pool-mini-card", width: 380, config: hotTubConfig }),
+  // Its heating suspended by an external controller: the state, the reason, the resume conditions, the controller's ready
+  // time and the card's own estimate, held.
+  ...pair({ file: "card-availability", type: "pool-card", width: 460, config: availabilityConfig, overrides: spaSuspended }),
   // Narrow cards: the full card at 6 of 12 columns of a phone's Sections view and the mini card at 170 px.
   ...pair({ file: "card-narrow", type: "pool-card", width: 238, config: poolConfig }),
   ...pair({ file: "mini-card-narrow", type: "pool-mini-card", width: 170, config: poolConfig }),

@@ -9,6 +9,7 @@ import "./entity-roles-discovery.js";
 import "./sauna.js";
 import "./water-quality.js";
 import "./equipment.js";
+import "./availability.js";
 import "./animated-water.js";
 import "./styles.js";
 import "./cards.js";
