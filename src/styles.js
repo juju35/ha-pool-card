@@ -271,6 +271,9 @@ export const FULL_STYLE = `
   .controller .row .k { flex: 1 1 auto; min-width: 0; }
   .controller .row .k > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .controller .row > .v, .controller .row > .chip { margin-left: auto; flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+  /* Availability: a reason or a condition is a sentence, on as many lines as it needs. */
+  .availability { display: flex; flex-direction: column; gap: 8px; }
+  .availability .row > .v { flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; text-align: right; }
   .row { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; flex-wrap: wrap; }
   .row .k { color: var(--secondary-text-color); display: inline-flex; align-items: center; gap: 6px; }
   .row .k .icon { width: 16px; height: 16px; }
@@ -288,7 +291,7 @@ export const FULL_STYLE = `
   .tile .k .icon { width: 16px; height: 16px; color: var(--c, var(--secondary-text-color)); }
   .tile .v { font-size: 14px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
   .tile .s { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .spa-heat .tile.warn .v, .spa-heat .tile.ok .v { color: color-mix(in srgb, var(--c) 60%, var(--primary-text-color)); }
+  :is(.spa-heat, .availability) .tile:is(.warn, .ok) .v { color: color-mix(in srgb, var(--c) 60%, var(--primary-text-color)); }
   .tile .setpoint { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .tile .setpoint .v { flex: 1; text-align: center; }
   .tile .setpoint .v.pending { opacity: 0.7; }

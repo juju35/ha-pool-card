@@ -110,6 +110,13 @@ entity("binary_sensor.bayrol_entree_filtration", null, "bayrol", "on", { device_
 entity("sensor.bayrol_dosage_ph", null, "bayrol", "12", { unit_of_measurement: "%", friendly_name: "Controller pH-minus dosing" });
 entity("sensor.bayrol_dosage_chlore", null, "bayrol", "35", { unit_of_measurement: "%", friendly_name: "Controller Chlorine dosing" });
 
+// The external heating controller of the hot tub (template sensors): suspended until the off-peak tariff, ready at 19:30.
+entity("sensor.regulation_etat", null, "template", "suspended", { reason: "Peak tariff until 17:00", friendly_name: "Heating controller State" });
+entity("binary_sensor.regulation_heures_creuses", null, "template", "off", { friendly_name: "Heating controller Off-peak" });
+entity("sensor.regulation_puissance", null, "template", "1.2", { device_class: "power", unit_of_measurement: "kW", friendly_name: "Heating controller Available power" });
+entity("sensor.regulation_pret_a", null, "template", new Date(2026, 6, 14, 19, 30).toISOString(), { device_class: "timestamp", friendly_name: "Heating controller Ready at" });
+entity("sensor.regulation_maj", null, "template", new Date(2026, 6, 14, 15, 28).toISOString(), { device_class: "timestamp", friendly_name: "Heating controller Last update" });
+
 // The pool card of the screenshots: the iopool device, and its equipment set one by one.
 export const poolConfig = {
   device: "Pool",
@@ -204,6 +211,27 @@ export const spaJets = {};
 export const spaHeating = {
   "sensor.spa_temperature": { state: "34.5" },
   "climate.spa_chauffage": { state: "heat", attributes: { ...states["climate.spa_chauffage"].attributes, hvac_action: "heating", current_temperature: 34.5 } },
+};
+// The hot tub's heating suspended by an external controller: its state, reason, resume conditions, ready time and last
+// update, as entities of the controller (SmartTub itself exposes none of them: its thermostat only heats or idles).
+export const availabilityConfig = {
+  ...hotTubConfig,
+  availability: {
+    state: "sensor.regulation_etat",
+    reason: { entity: "sensor.regulation_etat", attribute: "reason" },
+    resume: [
+      { entity: "binary_sensor.regulation_heures_creuses", name: "Off-peak tariff" },
+      { entity: "sensor.regulation_puissance", name: "Available power" },
+    ],
+    ready_time: "sensor.regulation_pret_a",
+    updated: "sensor.regulation_maj",
+    stale_after: 15,
+  },
+  collapsed: ["advice", "filtration", "equipment", "controller"],
+};
+export const spaSuspended = {
+  "sensor.jacuzzi_temperature": { state: "36" },
+  "climate.jacuzzi": { state: "heat", attributes: { ...states["climate.jacuzzi"].attributes, current_temperature: 36 } },
 };
 // A pool that needs care: disinfection too low (the water turns green), the cover half closed and the pump stopped.
 export const problems = {
