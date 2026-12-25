@@ -221,7 +221,7 @@ export const availabilityConfig = {
     reason: { entity: "sensor.regulation_etat", attribute: "reason" },
     resume: [
       { entity: "binary_sensor.regulation_heures_creuses", name: "Off-peak tariff" },
-      { entity: "sensor.regulation_puissance", name: "Available power", icon: "mdi:lightning-bolt" },
+      { entity: "sensor.regulation_puissance", name: "Available power" },
     ],
     ready_time: "sensor.regulation_pret_a",
     updated: "sensor.regulation_maj",
