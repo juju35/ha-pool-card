@@ -50,9 +50,30 @@ export const climateKeyOf = (s) => {
   return { heating: "heating", preheating: "heating", idle: "idle", off: "off" }[action] || (action ? null : "unknown");
 };
 
+// Milliseconds a time zone is ahead of UTC at a given time.
+export const zoneOffset = (ms, timeZone) => {
+  const p = {};
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+  for (const { type, value } of parts.formatToParts(new Date(ms))) p[type] = Number(value);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+};
+
+// A date and time as text, in ms (NaN when it is none). Without an offset it is Home Assistant's time, not the browser's.
+export const parseDateTime = (text, timeZone) => {
+  const iso = text.replace(" ", "T");
+  if (!timeZone || /(Z|[+-]\d\d:?\d\d)$/i.test(iso)) return Date.parse(iso);
+  const utc = Date.parse(`${iso}Z`);
+  if (!Number.isFinite(utc)) return utc;
+  try {
+    return utc - zoneOffset(utc - zoneOffset(utc, timeZone), timeZone);
+  } catch {
+    return Date.parse(iso);
+  }
+};
+
 // A time given by the controller: `at` (ms) for a date and time, `hours` for a duration (with its unit), `text` for a
 // clock time without its day or words, shown as they are. Null when it cannot be read (a number without a unit).
-export const readTime = (read, map) => {
+export const readTime = (read, map, timeZone) => {
   if (read.status !== "ok") return null;
   const a = read.s.attributes || {};
   if (!map.attribute && domainOf(map.entity) === "input_datetime") {
@@ -67,7 +88,7 @@ export const readTime = (read, map) => {
     return per && n >= 0 ? { hours: n * per } : null;
   }
   if (/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(v)) {
-    const at = Date.parse(v.replace(" ", "T"));
+    const at = parseDateTime(v, timeZone);
     return Number.isFinite(at) ? { at } : null;
   }
   return { text: /^\d{1,2}:\d\d:\d\d$/.test(v) ? v.slice(0, -3) : v };

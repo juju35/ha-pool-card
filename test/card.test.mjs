@@ -1020,6 +1020,14 @@ test("issue #52: the controller's ready time: a timestamp, a duration with its u
   assert.deepEqual(read("on", { eta: 45 }, { attribute: "eta", unit: "min" }), { hours: 0.75 });
   assert.deepEqual(read("2026-12-25 18:00:00", { has_date: true, has_time: true, timestamp: 1000 }, { entity: "input_datetime.x" }), { at: 1000000 });
   assert.deepEqual(read("18:00:00", { has_date: false, has_time: true, timestamp: 64800 }, { entity: "input_datetime.x" }), { text: "18:00" });
+  // Without an offset: Home Assistant's time zone, summer time included, whatever the browser's.
+  const zoned = (value) => {
+    const m = { entity: "sensor.x", attribute: "eta" };
+    return pc.readTime(pc.readMapping({ states: { "sensor.x": { entity_id: "sensor.x", state: "on", attributes: { eta: value } } } }, m), m, "Asia/Tokyo").at;
+  };
+  assert.equal(zoned("2026-12-25 18:00:00"), Date.UTC(2026, 11, 25, 9));
+  assert.equal(zoned("2026-12-25T18:00:00+01:00"), Date.UTC(2026, 11, 25, 17));
+  assert.equal(pc.readTime({ status: "ok", value: "2026-07-01 18:00", s: {} }, { entity: "sensor.x" }, "Europe/Paris").at, Date.UTC(2026, 6, 1, 16));
   const tile = (state) => section(avCard({ ready_time: "sensor.regulation_pret_a" }, { "sensor.regulation_pret_a": { state } }), "availability");
   assert.match(tile("unknown"), /Unknown<\/div><div class="s">Not given by the controller/);
   assert.match(tile("unavailable"), /Unavailable<\/div><div class="s">Not given by the controller/);

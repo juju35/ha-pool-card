@@ -984,14 +984,15 @@ export class PoolCard extends HTMLElement {
         raw = d === "climate" && !map.attribute ? humanize(read.s.attributes.hvac_action) : this._mappedText(read, map);
       }
     }
+    const zone = this._hass.config?.time_zone;
     const upMap = mappingOf(c.updated);
-    const updated = upMap ? (readTime(readMapping(this._hass, upMap), upMap)?.at ?? null) : null;
+    const updated = upMap ? (readTime(readMapping(this._hass, upMap), upMap, zone)?.at ?? null) : null;
     const limit = Number(c.stale_after);
     const stale = updated !== null && limit > 0 && Date.now() - updated > limit * 60000;
     const readyMap = mappingOf(c.ready_time);
     const readyRead = readyMap ? readMapping(this._hass, readyMap) : null;
     const label = key === "raw" ? raw : this._t({ waiting: "heat_waiting", suspended: "heat_suspended", holding: "heat_holding" }[key] || key);
-    const av = { c, map, key, label, stale, upMap, updated, readyMap, readyRead, ready: readyMap ? readTime(readyRead, readyMap) : null };
+    const av = { c, map, key, label, stale, upMap, updated, readyMap, readyRead, ready: readyMap ? readTime(readyRead, readyMap, zone) : null };
     av.shift = this._forecastShift(av);
     return av;
   }
