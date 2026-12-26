@@ -171,6 +171,7 @@ export default {
   heat_holding: "Διατηρεί τη θερμοκρασία",
   unknown: "Άγνωστο",
   stale: "Μη ενημερωμένα δεδομένα",
+  age_unknown: "Άγνωστη ηλικία δεδομένων",
   last_known: "Τελευταία γνωστή: {state}",
   next_available: "Επόμενη διαθεσιμότητα",
   per_controller: "Σύμφωνα με τον ελεγκτή",

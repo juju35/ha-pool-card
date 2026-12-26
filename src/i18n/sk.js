@@ -171,6 +171,7 @@ export default {
   heat_holding: "Udržiava teplotu",
   unknown: "Neznáme",
   stale: "Neaktuálne údaje",
+  age_unknown: "Vek údajov neznámy",
   last_known: "Posledný známy: {state}",
   next_available: "Najbližšia dostupnosť",
   per_controller: "Podľa riadiacej jednotky",

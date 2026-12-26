@@ -171,6 +171,7 @@ export default {
   heat_holding: "Menține temperatura",
   unknown: "Necunoscut",
   stale: "Date neactualizate",
+  age_unknown: "Vechimea datelor necunoscută",
   last_known: "Ultima cunoscută: {state}",
   next_available: "Următoarea disponibilitate",
   per_controller: "Indicată de controler",

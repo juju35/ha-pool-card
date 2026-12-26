@@ -171,6 +171,7 @@ export default {
   heat_holding: "Uztur temperatūru",
   unknown: "Nezināms",
   stale: "Novecojuši dati",
+  age_unknown: "Datu vecums nezināms",
   last_known: "Pēdējais zināmais: {state}",
   next_available: "Nākamā pieejamība",
   per_controller: "Pēc kontroliera datiem",

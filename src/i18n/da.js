@@ -171,6 +171,7 @@ export default {
   heat_holding: "Holder temperaturen",
   unknown: "Ukendt",
   stale: "Forældede data",
+  age_unknown: "Dataenes alder ukendt",
   last_known: "Senest kendt: {state}",
   next_available: "Næste tilgængelighed",
   per_controller: "Oplyst af styringen",

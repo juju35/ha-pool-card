@@ -25,12 +25,13 @@ export const mappingOf = (x) => {
 };
 export const mappingsOf = (x) => (Array.isArray(x) ? x : [x]).map(mappingOf).filter(Boolean);
 
-// The value of a mapping: `status` is "ok", "unknown" or "unavailable" (an entity that does not exist included).
+// The value of a mapping: `status` is "ok", "unknown" or "unavailable" (an entity that does not exist included). An
+// entity that is itself unknown can keep old attributes: they are then unknown too (#52).
 export const readMapping = (hass, map) => {
   const s = hass.states?.[map.entity];
   if (!s || s.state === "unavailable") return { s, value: null, status: "unavailable" };
   const value = map.attribute ? s.attributes?.[map.attribute] : s.state;
-  const none = value === undefined || value === null || (typeof value === "object" && !Array.isArray(value)) || ["", "unknown", "unavailable"].includes(String(value).trim());
+  const none = s.state === "unknown" || value === undefined || value === null || (typeof value === "object" && !Array.isArray(value)) || ["", "unknown", "unavailable"].includes(String(value).trim());
   return none ? { s, value: null, status: "unknown" } : { s, value, status: "ok" };
 };
 

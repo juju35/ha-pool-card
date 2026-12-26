@@ -171,6 +171,7 @@ export default {
   heat_holding: "Houdt temperatuur vast",
   unknown: "Onbekend",
   stale: "Verouderde gegevens",
+  age_unknown: "Ouderdom van de gegevens onbekend",
   last_known: "Laatst bekend: {state}",
   next_available: "Volgende beschikbaarheid",
   per_controller: "Volgens de regelaar",

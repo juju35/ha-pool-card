@@ -171,6 +171,7 @@ export default {
   heat_holding: "Поддерживает температуру",
   unknown: "Неизвестно",
   stale: "Устаревшие данные",
+  age_unknown: "Давность данных неизвестна",
   last_known: "Последнее известное: {state}",
   next_available: "Ближайшая доступность",
   per_controller: "По данным контроллера",

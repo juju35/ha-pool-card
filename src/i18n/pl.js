@@ -171,6 +171,7 @@ export default {
   heat_holding: "Utrzymuje temperaturę",
   unknown: "Nieznany",
   stale: "Nieaktualne dane",
+  age_unknown: "Nieznany wiek danych",
   last_known: "Ostatni znany: {state}",
   next_available: "Najbliższa dostępność",
   per_controller: "Podana przez sterownik",

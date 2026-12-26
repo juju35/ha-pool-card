@@ -171,6 +171,7 @@ export default {
   heat_holding: "Hőmérsékletet tart",
   unknown: "Ismeretlen",
   stale: "Elavult adatok",
+  age_unknown: "Ismeretlen korú adatok",
   last_known: "Utolsó ismert: {state}",
   next_available: "Következő elérhetőség",
   per_controller: "A vezérlő szerint",

@@ -171,6 +171,7 @@ export default {
   heat_holding: "Håller temperaturen",
   unknown: "Okänt",
   stale: "Inaktuella data",
+  age_unknown: "Uppgifternas ålder okänd",
   last_known: "Senast känt: {state}",
   next_available: "Nästa tillgänglighet",
   per_controller: "Enligt styrenheten",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1 - 2026-12-26
+
+### Fixes
+- Spa availability: with `updated` and `stale_after` set, the controller's next availability is no longer shown when that timestamp is missing or cannot be read; the tile says *Data of unknown age* ([#52](https://github.com/juju35/ha-pool-card/issues/52)).
+- Spa availability: an attribute is unknown while its entity is, instead of showing the old value it keeps ([#52](https://github.com/juju35/ha-pool-card/issues/52)).
+- Spa availability: when the controller says *Holding temperature* with the water more than 1 °C under the target, both temperatures are shown under it ([#52](https://github.com/juju35/ha-pool-card/issues/52)).
+
 ## 1.10.0 - 2026-12-25
 
 ### Features
