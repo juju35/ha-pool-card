@@ -1008,6 +1008,29 @@ test("issue #52: stale only from a timestamp of the controller past the threshol
   assert.match(section(avCard(cfg, { "sensor.regulation_maj": { state: "unknown" } }), "availability"), /Last update<\/span><\/span><span class="chip idle">[\s\S]*?Unknown/);
 });
 
+test("issue #52: a forecast whose age cannot be checked is not shown, nor the attribute of an unknown entity", () => {
+  const cfg = availabilityConfig.availability;
+  const next = (c, over) => section(avCard(c, over), "availability");
+  for (const state of ["unknown", "unavailable", "yesterday"]) {
+    const s = next(cfg, { "sensor.regulation_maj": { state } });
+    assert.match(s, /Next availability[\s\S]*?Unknown<\/div><div class="s">Data of unknown age/, state);
+    assert.doesNotMatch(s, /2 hr 30 min/, state);
+  }
+  // Nothing asked about the age: shown as before.
+  assert.match(next({ ...cfg, stale_after: undefined }, { "sensor.regulation_maj": { state: "unknown" } }), /2 hr 30 min/);
+  const attribute = { ready_time: { entity: "sensor.regulation_etat", attribute: "ready" } };
+  const at = (state) => next(attribute, { "sensor.regulation_etat": { state, attributes: { ready: iso(150 * min + 20000) } } });
+  assert.match(at("waiting"), /2 hr 30 min/);
+  assert.doesNotMatch(at("unknown"), /2 hr 30 min/);
+  assert.doesNotMatch(at("unavailable"), /2 hr 30 min/);
+});
+
+test("issue #52: holding far from the target: the controller's word, with both temperatures", () => {
+  const holding = (water) => section(avCard({ state: "sensor.regulation_etat" }, { ...smartTub("idle", water), "sensor.regulation_etat": { state: "holding", attributes: {} } }), "availability");
+  assert.match(holding(36), /Holding temperature<\/div><div class="s">36[^/]*\/ 38\.5|Holding temperature<\/div><div class="s">36[^/]*\/ 39/);
+  assert.doesNotMatch(holding(38), /Holding temperature<\/div><div class="s">/);
+});
+
 test("issue #52: the controller's ready time: a timestamp, a duration with its unit, a helper, unknown, past", () => {
   const read = (state, attributes = {}, map = {}) => {
     const m = { entity: "sensor.x", ...map };

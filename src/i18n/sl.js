@@ -171,6 +171,7 @@ export default {
   heat_holding: "Vzdržuje temperaturo",
   unknown: "Neznano",
   stale: "Zastareli podatki",
+  age_unknown: "Starost podatkov neznana",
   last_known: "Zadnje znano: {state}",
   next_available: "Naslednja razpoložljivost",
   per_controller: "Po podatkih krmilnika",

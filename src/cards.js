@@ -989,10 +989,12 @@ export class PoolCard extends HTMLElement {
     const updated = upMap ? (readTime(readMapping(this._hass, upMap), upMap, zone)?.at ?? null) : null;
     const limit = Number(c.stale_after);
     const stale = updated !== null && limit > 0 && Date.now() - updated > limit * 60000;
+    // An age asked for that cannot be checked: the controller's forecast is not shown as if it were fresh (#52).
+    const unverified = !!upMap && limit > 0 && updated === null;
     const readyMap = mappingOf(c.ready_time);
     const readyRead = readyMap ? readMapping(this._hass, readyMap) : null;
     const label = key === "raw" ? raw : this._t({ waiting: "heat_waiting", suspended: "heat_suspended", holding: "heat_holding" }[key] || key);
-    const av = { c, map, key, label, stale, upMap, updated, readyMap, readyRead, ready: readyMap ? readTime(readyRead, readyMap, zone) : null };
+    const av = { c, map, key, label, stale, unverified, upMap, updated, readyMap, readyRead, ready: readyMap && !unverified ? readTime(readyRead, readyMap, zone) : null };
     av.shift = this._forecastShift(av);
     return av;
   }
@@ -1064,20 +1066,25 @@ export class PoolCard extends HTMLElement {
 
   // The availability section, read only: the heating state and the controller's ready time as tiles, then the reason,
   // the resume conditions, the shift of the forecast and the last update as rows.
-  _availability(av) {
+  _availability(av, m) {
     if (!av) return "";
     const loc = this._locale();
     const cls = { heating: "warn", holding: "ok", waiting: "active" }[av.key] || "idle";
+    // Said to hold its temperature, with the water more than 1 °C under the target: the state is the controller's
+    // word, the two temperatures are shown under it (#52).
+    const { temp, target, gap, unit } = this._spaTemps(m);
+    const apart = av.key === "holding" && gap > 1 ? `${this._temp(temp, unit)} / ${this._temp(target, unit)}` : "";
     const tiles = [
       av.stale
         ? this._infoTile(av.map?.entity, ICONS.thermometer, this._t("heating_state"), this._t("stale"), "warn", this._t("last_known", { state: av.label }))
-        : this._infoTile(av.map?.entity, ICONS.thermometer, this._t("heating_state"), av.label, cls),
+        : this._infoTile(av.map?.entity, ICONS.thermometer, this._t("heating_state"), av.label, cls, apart),
     ];
     if (av.readyMap) {
       const r = av.ready;
       let value = this._t(av.readyRead.status === "unavailable" ? "unavailable" : "unknown");
       let sub = this._t(r ? "per_controller" : "not_given");
       if (av.stale) [value, sub] = [this._t("unknown"), this._t("stale")];
+      else if (av.unverified) [value, sub] = [this._t("unknown"), this._t("age_unknown")];
       else if (r?.text) value = r.text;
       else if (Number.isFinite(r?.hours)) value = fmtHours(r.hours, loc);
       else if (r) {
@@ -1387,7 +1394,7 @@ export class PoolCard extends HTMLElement {
     }
     if (c.show_advice !== false) parts.push(this._advice(m));
     const av = this._availModel(m);
-    parts.push(this._availability(av));
+    parts.push(this._availability(av, m));
     parts.push(this._spaHeat(m, av));
     if (c.show_filtration !== false) parts.push(this._filtration(m));
     parts.push(this._robotSection(m));
