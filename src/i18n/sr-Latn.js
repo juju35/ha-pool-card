@@ -84,6 +84,7 @@ export default {
   zoom_out: "Nazad na kompaktni prikaz",
   zoom: "Dugme za detalje",
   zoom_helper: "Gore desno na mini kartici: prikazuje celu karticu i vraća nazad; klik van kartice takođe vraća.",
+  animations: "Animacije",
   illustration: "Animirana ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski (prati temu)",

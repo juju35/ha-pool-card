@@ -84,6 +84,7 @@ export default {
   zoom_out: "Revenir à la vue compacte",
   zoom: "Bouton de détail",
   zoom_helper: "En haut à droite de la mini-carte : affiche la carte complète et revient ; un clic hors de la carte revient aussi.",
+  animations: "Animations",
   illustration: "Illustration animée",
   illustration_theme: "Thème de l’illustration",
   theme_auto: "Automatique (suit le thème)",

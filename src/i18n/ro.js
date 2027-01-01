@@ -84,6 +84,7 @@ export default {
   zoom_out: "Înapoi la vizualizarea compactă",
   zoom: "Buton de detalii",
   zoom_helper: "În dreapta sus pe mini-card: arată cardul complet și revine; un clic în afara cardului revine și el.",
+  animations: "Animații",
   illustration: "Ilustrație animată",
   illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",

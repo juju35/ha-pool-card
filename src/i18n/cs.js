@@ -84,6 +84,7 @@ export default {
   zoom_out: "Zpět na kompaktní zobrazení",
   zoom: "Tlačítko podrobností",
   zoom_helper: "Vpravo nahoře na mini kartě: zobrazí celou kartu a zpět; kliknutí mimo kartu se také vrátí.",
+  animations: "Animace",
   illustration: "Animovaná ilustrace",
   illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky (podle motivu)",

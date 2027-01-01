@@ -84,6 +84,7 @@ export default {
   zoom_out: "Nazaj na strnjen prikaz",
   zoom: "Gumb za podrobnosti",
   zoom_helper: "Zgoraj desno na mini kartici: prikaže celotno kartico in nazaj; klik zunaj kartice prav tako vrne.",
+  animations: "Animacije",
   illustration: "Animirana ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

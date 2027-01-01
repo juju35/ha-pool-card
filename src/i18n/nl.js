@@ -84,6 +84,7 @@ export default {
   zoom_out: "Terug naar de compacte weergave",
   zoom: "Detailknop",
   zoom_helper: "Rechtsboven op de minikaart: toont de volledige kaart en terug; een klik buiten de kaart gaat ook terug.",
+  animations: "Animaties",
   illustration: "Geanimeerde illustratie",
   illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

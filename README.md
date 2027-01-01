@@ -283,6 +283,7 @@ target_temperature: 85
 | `energy` | both | Discovered | Cumulative energy of the pool (a `sensor` in Wh, kWh or MWh): its total consumption, shown in the filtration section |
 | `ranges` | both | See below | Ideal ranges: `<measure>_min` and `<measure>_max` for `water_temperature`, `ph`, `orp`, `chlorine`, `salt` and `tds`, in the unit of the sensor |
 | `illustration` | both | `true` | Illustrated header: the pool seen from above on its lawn, with the coping stones at the bottom (90 px, also on the mini card). `false` keeps the classic header, the scene next to the big value |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `image` | both | — | Your own picture (`/local/hot-tub.png`, a URL), **used only with `illustration: false`**: it takes the place of the drawn scene next to the big value (full card and the mini card's detail view; the compact mini card keeps its small drawing). Fitted whole (its aspect ratio kept) and standing on the bottom edge; a transparent PNG works with light and dark themes. With the illustrated header (the default) it is ignored and the banner keeps its drawn scene |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |

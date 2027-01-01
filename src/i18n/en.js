@@ -84,6 +84,7 @@ export default {
   zoom_out: "Back to the compact view",
   zoom: "Detail button",
   zoom_helper: "Top right of the mini card: shows the full card and back; a click outside the card also goes back.",
+  animations: "Animations",
   illustration: "Animated illustration",
   illustration_theme: "Illustration theme",
   theme_auto: "Automatic (follows the theme)",

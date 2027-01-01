@@ -84,6 +84,7 @@ export default {
   zoom_out: "Voltar à vista compacta",
   zoom: "Botão de detalhe",
   zoom_helper: "No canto superior direito do minicartão: mostra o cartão completo e volta; um clique fora do cartão também volta.",
+  animations: "Animações",
   illustration: "Ilustração animada",
   illustration_theme: "Tema da ilustração",
   theme_auto: "Automático (segue o tema)",

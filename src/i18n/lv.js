@@ -84,6 +84,7 @@ export default {
   zoom_out: "Atpakaļ uz kompakto skatu",
   zoom: "Detaļu poga",
   zoom_helper: "Mini kartes augšējā labajā stūrī: parāda pilno karti un atpakaļ; klikšķis ārpus kartes arī atgriež.",
+  animations: "Animācijas",
   illustration: "Animēta ilustrācija",
   illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski (atbilstoši tēmai)",
