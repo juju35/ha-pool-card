@@ -101,6 +101,8 @@ export default {
   show_title: "Titel tonen",
   show_subtitle: "Ondertitel tonen",
   show_controls: "Bedieningsknoppen tonen",
+  controls_columns: "Kolommen met knoppen",
+  columns_auto: "Automatisch",
   show_advice: "Advies tonen",
   show_filtration: "Filtratie tonen",
   show_equipment: "Apparatuur tonen",

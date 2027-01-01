@@ -1094,3 +1094,17 @@ test("controller details: a timestamp is shown as Home Assistant writes it, not 
   const out = html(newCard({ ...hotTubConfig, controller_entities: ["sensor.regulation_maj"], collapsed: [] }, hass));
   assert.match(out, /<span class="v">formatted 2026-/);
 });
+
+test("issue #59: the buttons in the order asked for, the card's and the extra ones together, two by two", () => {
+  const entities = (out) => [...out.match(/<div class="controls[^"]*">([\s\S]*?)<\/div>/)[1].matchAll(/data-entity="([^"]+)"/g)].map((m) => m[1]);
+  const usual = entities(html(newCard(hotTubConfig)));
+  const order = ["light", "light.jacuzzi_exterieur", "switch.jacuzzi_jets_1", "nothing", 3, "light", "pump"];
+  const out = html(newCard({ ...hotTubConfig, controls_order: order, controls_columns: "2" }));
+  assert.match(out, /<div class="controls two">/);
+  const shown = entities(out);
+  assert.deepEqual(shown.slice(0, 4), ["light.jacuzzi_interieur", "light.jacuzzi_exterieur", "switch.jacuzzi_jets_1", "switch.jacuzzi_circulation"]);
+  assert.deepEqual([...shown].sort(), [...usual].sort(), "none lost, none twice");
+  assert.deepEqual(shown.slice(4), usual.filter((id) => !shown.slice(0, 4).includes(id)), "the others in their usual order");
+  assert.match(html(newCard(hotTubConfig)), /<div class="controls">/);
+  for (const controls_order of ["light", {}, null, []]) assert.deepEqual(entities(html(newCard({ ...hotTubConfig, controls_order }))), usual);
+});

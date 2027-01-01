@@ -249,6 +249,11 @@ export const FULL_STYLE = `
   .controls { display: flex; flex-wrap: wrap; gap: 6px; }
   .controls .btn { flex: 1 1 auto; }
   .controls .btn.round { flex: none; }
+  /* controls_columns 2: pairs at any width, a last button alone as wide as the two. */
+  .controls.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls.two .btn { min-width: 0; }
+  .controls.two .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .controls.two .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .section-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; text-transform: uppercase;
                    letter-spacing: .04em; color: var(--secondary-text-color); margin-bottom: 6px; }
   .section-title .icon { width: 16px; height: 16px; }

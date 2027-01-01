@@ -101,6 +101,8 @@ export default {
   show_title: "Visa titel",
   show_subtitle: "Visa underrubrik",
   show_controls: "Visa kontrollknappar",
+  controls_columns: "Kolumner med knappar",
+  columns_auto: "Automatiskt",
   show_advice: "Visa råd",
   show_filtration: "Visa filtrering",
   show_equipment: "Visa utrustning",

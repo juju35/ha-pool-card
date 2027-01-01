@@ -101,6 +101,8 @@ export default {
   show_title: "Afficher le titre",
   show_subtitle: "Afficher le sous-titre",
   show_controls: "Afficher les boutons de commande",
+  controls_columns: "Colonnes de boutons",
+  columns_auto: "Automatique",
   show_advice: "Afficher les conseils",
   show_filtration: "Afficher la filtration",
   show_equipment: "Afficher les équipements",

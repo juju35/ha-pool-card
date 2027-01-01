@@ -101,6 +101,8 @@ export default {
   show_title: "Εμφάνιση τίτλου",
   show_subtitle: "Εμφάνιση υπότιτλου",
   show_controls: "Εμφάνιση κουμπιών ελέγχου",
+  controls_columns: "Στήλες κουμπιών",
+  columns_auto: "Αυτόματα",
   show_advice: "Εμφάνιση συμβουλών",
   show_filtration: "Εμφάνιση φιλτραρίσματος",
   show_equipment: "Εμφάνιση εξοπλισμού",

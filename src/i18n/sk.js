@@ -101,6 +101,8 @@ export default {
   show_title: "Zobraziť názov",
   show_subtitle: "Zobraziť podnadpis",
   show_controls: "Zobraziť ovládacie tlačidlá",
+  controls_columns: "Stĺpce tlačidiel",
+  columns_auto: "Automaticky",
   show_advice: "Zobraziť rady",
   show_filtration: "Zobraziť filtráciu",
   show_equipment: "Zobraziť vybavenie",

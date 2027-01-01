@@ -101,6 +101,8 @@ export default {
   show_title: "Rādīt virsrakstu",
   show_subtitle: "Rādīt apakšvirsrakstu",
   show_controls: "Rādīt vadības pogas",
+  controls_columns: "Pogu kolonnas",
+  columns_auto: "Automātiski",
   show_advice: "Rādīt padomus",
   show_filtration: "Rādīt filtrāciju",
   show_equipment: "Rādīt aprīkojumu",

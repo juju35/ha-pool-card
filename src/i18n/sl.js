@@ -101,6 +101,8 @@ export default {
   show_title: "Prikaži naslov",
   show_subtitle: "Prikaži podnaslov",
   show_controls: "Prikaži gumbe za upravljanje",
+  controls_columns: "Stolpci gumbov",
+  columns_auto: "Samodejno",
   show_advice: "Prikaži nasvete",
   show_filtration: "Prikaži filtracijo",
   show_equipment: "Prikaži opremo",

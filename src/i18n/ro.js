@@ -101,6 +101,8 @@ export default {
   show_title: "Afișează titlul",
   show_subtitle: "Afișează subtitlul",
   show_controls: "Afișează butoanele de comandă",
+  controls_columns: "Coloane de butoane",
+  columns_auto: "Automat",
   show_advice: "Afișează sfaturile",
   show_filtration: "Afișează filtrarea",
   show_equipment: "Afișează echipamentele",
