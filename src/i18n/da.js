@@ -101,6 +101,8 @@ export default {
   show_title: "Vis titel",
   show_subtitle: "Vis undertitel",
   show_controls: "Vis betjeningsknapper",
+  controls_columns: "Kolonner med knapper",
+  columns_auto: "Automatisk",
   show_advice: "Vis råd",
   show_filtration: "Vis filtrering",
   show_equipment: "Vis udstyr",

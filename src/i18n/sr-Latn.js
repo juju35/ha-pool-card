@@ -101,6 +101,8 @@ export default {
   show_title: "Prikaži naslov",
   show_subtitle: "Prikaži podnaslov",
   show_controls: "Prikaži komandna dugmad",
+  controls_columns: "Kolone dugmadi",
+  columns_auto: "Automatski",
   show_advice: "Prikaži savete",
   show_filtration: "Prikaži filtraciju",
   show_equipment: "Prikaži opremu",

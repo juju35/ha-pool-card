@@ -101,6 +101,8 @@ export default {
   show_title: "Показване на заглавието",
   show_subtitle: "Показване на подзаглавието",
   show_controls: "Показване на бутоните за управление",
+  controls_columns: "Колони с бутони",
+  columns_auto: "Автоматично",
   show_advice: "Показване на съветите",
   show_filtration: "Показване на филтрирането",
   show_equipment: "Показване на оборудването",

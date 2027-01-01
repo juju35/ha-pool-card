@@ -304,6 +304,8 @@ target_temperature: 85
 | `controller_name` | both | *Controller* | Title of the controller details section |
 | `controller_entities` | both | — | **YAML only.** The read-only entities of an external controller (connection, flow, filtration input, dosing rates…), in a section of their own folded by default: each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A binary sensor is a pill in its state's colour (red for a problem on or a lost connection, green when connected, the accent while it runs), any other entity its value with its unit; a click opens its history |
 | `extra_controls` | both | — | **YAML only.** More equipment buttons after the others, in the same style (full card and the mini card's detail view): each an entity id, or `entity` with an optional `name` and `icon` (`mdi:…`). A `light`, `switch`, `fan` or `input_boolean` is switched on and off (lit in the accent colour while on); a `button`, `input_button` or `script` is pressed. Without `icon`: a bulb for a light, a fan for a blower, a pump for jets, else a power icon |
+| `controls_order` | both | — | **YAML only.** Order of the buttons, the card's and the extra ones together (full card and the mini card's detail view): `pump`, `light`, `heat_pump`, `cover`, `electrolyser`, `robot`, or an entity id of `extra_controls`. A button left out comes after, in its usual place; one that is not shown is skipped |
+| `controls_columns` | both | `auto` | `2` lays the buttons out two by two at any width of the card (full card and the mini card's detail view), a last button alone as wide as the two; `auto` fills each line |
 | `collapsed` | both | `[equipment, controller]` | Sections folded by default, among `advice`, `availability`, `spa_heat`, `filtration`, `robot`, `equipment` and `controller` (`[]` to unfold everything). Click a section title (or Tab to it and press Enter or Space) to fold or unfold it |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, so `show_advice`, `show_filtration`, `show_equipment` and `collapsed` can be set on the mini card too, in YAML or in its visual editor) and switches back; a click outside the card also brings the compact view back. `false` removes the button |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
@@ -488,6 +490,23 @@ A hot tub (SmartTub style) with its chemistry measured by an external controller
 |---|---|---|
 | Light | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub.png" alt="hot tub card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub.png" alt="hot tub mini card" width="400"> |
 | Dark | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-hot-tub-dark.png" alt="hot tub card dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/mini-card-hot-tub-dark.png" alt="hot tub mini card dark" width="400"> |
+
+The buttons that go together side by side, whatever the width of the card:
+
+```yaml
+controls_columns: 2
+controls_order:
+  - light
+  - light.hot_tub_exterior_light
+  - switch.hot_tub_jets_1
+  - switch.hot_tub_jets_2
+  - pump
+  - switch.hot_tub_blower
+```
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-controls.png" alt="hot tub buttons two by two" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-pool-card/main/screenshots/card-controls-dark.png" alt="hot tub buttons two by two dark" width="380"> |
 
 ### Hot tub under an external heating controller
 

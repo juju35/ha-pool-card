@@ -101,6 +101,8 @@ export default {
   show_title: "Прикажи наслов",
   show_subtitle: "Прикажи поднаслов",
   show_controls: "Прикажи командна дугмад",
+  controls_columns: "Колоне дугмади",
+  columns_auto: "Аутоматски",
   show_advice: "Прикажи савете",
   show_filtration: "Прикажи филтрацију",
   show_equipment: "Прикажи опрему",

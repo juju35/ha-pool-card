@@ -101,6 +101,8 @@ export default {
   show_title: "Titel anzeigen",
   show_subtitle: "Untertitel anzeigen",
   show_controls: "Bedientasten anzeigen",
+  controls_columns: "Spalten der Tasten",
+  columns_auto: "Automatisch",
   show_advice: "Hinweise anzeigen",
   show_filtration: "Filterung anzeigen",
   show_equipment: "Ausstattung anzeigen",

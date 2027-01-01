@@ -795,39 +795,47 @@ export class PoolCard extends HTMLElement {
 
   _controls(m, round = false) {
     if (this._config.show_controls === false) return "";
+    // { name, entity, html }: the name of a button of the card is its option's, an extra one has its entity only.
     const list = [];
-    const btn = (action, entity, icon, label, on) => this._btn(action, entity, icon, label, on, round);
+    const btn = (action, entity, icon, label, on, name) => ({ name, entity, html: this._btn(action, entity, icon, label, on, round) });
     const r = m.roles;
-    if (m.pump && domainOf(r.pump) !== "binary_sensor") list.push(btn("pump", r.pump, ICONS.pump, this._t("pump"), pumpOn(m.pump)));
+    if (m.pump && domainOf(r.pump) !== "binary_sensor") list.push(btn("pump", r.pump, ICONS.pump, this._t("pump"), pumpOn(m.pump), "pump"));
     const light = this._s(r.light);
-    if (light && ["light", "switch", "input_boolean"].includes(domainOf(r.light))) list.push(btn("toggle", r.light, lightIcon(light), this._t("light"), isOn(light)));
-    const robot = m.robot && this._config.show_robot !== false ? btn("robot", r.robot, ICONS.robot, this._t("robot"), m.robot.on) : "";
-    if (round) return list.join("") + robot;
-    if (m.hp) list.push(btn("heat_pump", r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), valid(m.hp) && m.hp.state !== "off"));
+    if (light && ["light", "switch", "input_boolean"].includes(domainOf(r.light))) list.push(btn("toggle", r.light, lightIcon(light), this._t("light"), isOn(light), "light"));
+    const robot = m.robot && this._config.show_robot !== false ? [btn("robot", r.robot, ICONS.robot, this._t("robot"), m.robot.on, "robot")] : [];
+    if (round) return [...list, ...robot].map((b) => b.html).join("");
+    if (m.hp) list.push(btn("heat_pump", r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), valid(m.hp) && m.hp.state !== "off", "heat_pump"));
     const cover = this._s(r.cover);
     if (cover) {
       const closed = coverInfo(cover, this._config.invert_cover).closed;
-      list.push(btn("cover", r.cover, closed ? ICONS.cover : ICONS.cover_open, this._t(closed ? "open_cover" : "close_cover"), !closed));
+      list.push(btn("cover", r.cover, closed ? ICONS.cover : ICONS.cover_open, this._t(closed ? "open_cover" : "close_cover"), !closed, "cover"));
     }
     if (m.electro && ["switch", "input_boolean"].includes(domainOf(r.electrolyser)))
-      list.push(btn("toggle", r.electrolyser, ICONS.electrolyser, this._t("electrolyser"), m.electro.state === "on"));
-    return list.join("") + robot + this._extraControls();
+      list.push(btn("toggle", r.electrolyser, ICONS.electrolyser, this._t("electrolyser"), m.electro.state === "on", "electrolyser"));
+    return this._ordered([...list, ...robot, ...this._extraControls()]).map((b) => b.html).join("");
+  }
+
+  // `controls_order`: the buttons named there first, by their option (`pump`, `light`…) or their entity, then the others
+  // in their usual order.
+  _ordered(list) {
+    const order = this._config.controls_order;
+    if (!Array.isArray(order)) return list;
+    const first = order.flatMap((x) => list.find((b) => b.name === x || b.entity === x) ?? []);
+    return [...new Set([...first, ...list])];
   }
 
   // `extra_controls`: more equipment of the pool or the spa (a second jet pump, a blower, interior and exterior
   // lights…), each a button like the others: on / off for a light, switch, fan or input_boolean, press for a button
   // or a script. Full card (and the mini card's detail view) only.
   _extraControls() {
-    return this._list("extra_controls")
-      .map(({ entity, name, icon }) => {
-        const s = this._s(entity);
-        const d = domainOf(entity);
-        const label = typeof name === "string" && name ? name : s?.attributes?.friendly_name || entity;
-        const press = PRESS_DOMAINS.includes(d);
-        const on = !press && isOn(s);
-        return this._btn(press ? "press" : "toggle", entity, typeof icon === "string" && icon ? icon : extraIcon(s, d, `${label} ${entity}`), label, on, false);
-      })
-      .join("");
+    return this._list("extra_controls").map(({ entity, name, icon }) => {
+      const s = this._s(entity);
+      const d = domainOf(entity);
+      const label = typeof name === "string" && name ? name : s?.attributes?.friendly_name || entity;
+      const press = PRESS_DOMAINS.includes(d);
+      const on = !press && isOn(s);
+      return { entity, html: this._btn(press ? "press" : "toggle", entity, typeof icon === "string" && icon ? icon : extraIcon(s, d, `${label} ${entity}`), label, on, false) };
+    });
   }
 
   // `icon`: an SVG path of the card, or an `mdi:` icon of Home Assistant.
@@ -1397,7 +1405,7 @@ export class PoolCard extends HTMLElement {
     const c = this._config;
     const parts = [this._hero(m)];
     const controls = this._controls(m);
-    if (controls) parts.push(`<div class="controls">${controls}</div>`);
+    if (controls) parts.push(`<div class="controls${Number(c.controls_columns) === 2 ? " two" : ""}">${controls}</div>`);
     if (m.quality.length) {
       parts.push(
         `<div class="section"><div class="section-title">${svgIcon(ICONS.water)}<span>${esc(this._t("water_quality"))}</span></div><div class="gauges">${m.quality.map((r) => this._gauge(m.metrics[r])).join("")}</div></div>`,

@@ -101,6 +101,8 @@ export default {
   show_title: "Cím megjelenítése",
   show_subtitle: "Alcím megjelenítése",
   show_controls: "Vezérlőgombok megjelenítése",
+  controls_columns: "Gombok oszlopai",
+  columns_auto: "Automatikus",
   show_advice: "Tanácsok megjelenítése",
   show_filtration: "Szűrés megjelenítése",
   show_equipment: "Berendezések megjelenítése",
