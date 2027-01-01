@@ -84,6 +84,7 @@ export default {
   zoom_out: "Torna alla vista compatta",
   zoom: "Pulsante dettagli",
   zoom_helper: "In alto a destra della mini scheda: mostra la scheda completa e torna indietro; anche un clic fuori dalla scheda torna indietro.",
+  animations: "Animazioni",
   illustration: "Illustrazione animata",
   illustration_theme: "Tema dell’illustrazione",
   theme_auto: "Automatico (segue il tema)",

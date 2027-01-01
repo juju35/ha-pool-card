@@ -84,6 +84,7 @@ export default {
   zoom_out: "Tilbage til kompakt visning",
   zoom: "Detaljeknap",
   zoom_helper: "Øverst til højre på minikortet: viser hele kortet og tilbage; et klik uden for kortet går også tilbage.",
+  animations: "Animationer",
   illustration: "Animeret illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk (følger temaet)",
