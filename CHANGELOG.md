@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 - 2027-01-02
 
 ### Features
 - **Order and columns of the buttons**: `controls_order` (YAML) sorts the card's buttons and the `extra_controls` together, and `controls_columns: 2` lays them out two by two at any width, on the full card and the mini card's detail view. Nothing changes without them (#59).
