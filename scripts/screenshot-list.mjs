@@ -34,7 +34,7 @@ export const shots = [
   ...pair({ file: "card-hot-tub", type: "pool-card", width: 460, config: hotTubConfig }),
   ...pair({ file: "mini-card-hot-tub", type: "pool-mini-card", width: 380, config: hotTubConfig }),
   // Its buttons in an order of its own, two by two.
-  ...pair({ file: "card-controls", type: "pool-card", width: 380, config: { ...hotTubConfig, controls_columns: 2, controls_order: ["light", "light.jacuzzi_exterieur", "switch.jacuzzi_jets_1", "switch.jacuzzi_jets_2", "pump", "switch.jacuzzi_soufflerie"], collapsed: ["advice", "filtration", "equipment", "controller"] } }, "light"),
+  ...pair({ file: "card-controls", type: "pool-card", width: 380, config: { ...hotTubConfig, controls_columns: 2, controls_order: ["light", "light.jacuzzi_exterieur", "switch.jacuzzi_jets_1", "switch.jacuzzi_jets_2", "pump", "switch.jacuzzi_soufflerie"], collapsed: ["advice", "filtration", "equipment", "controller"] } }),
   // Its heating suspended by an external controller: the state, the reason, the resume conditions, the controller's ready
   // time and the card's own estimate, held.
   ...pair({ file: "card-availability", type: "pool-card", width: 460, config: availabilityConfig, overrides: spaSuspended }),
