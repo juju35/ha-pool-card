@@ -302,6 +302,17 @@ export const FULL_STYLE = `
   .tile .setpoint .v.pending { opacity: 0.7; }
   .tile .setpoint-failed { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--pc-crit); }
   .tile .setpoint-failed .icon { width: 14px; height: 14px; flex: none; }
+  /* layout: compact. The water and the target side by side, each measure with its range and its target on their own lines. */
+  .pair { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .pair .big { flex-direction: column; gap: 0; align-items: flex-start; }
+  .pair .target { display: flex; flex-direction: column; align-items: center; margin-left: auto; }
+  .pair .setpoint { display: flex; align-items: center; gap: 8px; }
+  .pair .setpoint .v { min-width: 5ch; text-align: center; font-size: 20px; font-weight: 500; white-space: nowrap; } .pair .setpoint .v.pending { opacity: .7; }
+  .pair .setpoint .btn { min-width: 40px; min-height: 40px; }
+  .pair .target .lbl { font-size: 12px; color: var(--secondary-text-color); }
+  .pair .setpoint-failed { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pc-crit); } .pair .setpoint-failed .icon { width: 14px; height: 14px; flex: none; }
+  .gauges.compact .g-track { display: none; }
+  .gauges.compact .g-range { flex-direction: column; white-space: normal; line-height: 1.35; } .gauges.compact .g-range > span { overflow: visible; overflow-wrap: anywhere; }
   @container (max-width: 300px) {
     .gauges, .tiles { grid-template-columns: minmax(0, 1fr); }
     .hero { gap: 10px; }

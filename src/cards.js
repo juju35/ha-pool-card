@@ -779,10 +779,11 @@ export class PoolCard extends HTMLElement {
     if (coverHero && (coverHero.closed || coverHero.moving)) {
       lines.push(`<div class="line">${svgIcon(ICONS.cover)}<span>${esc(`${this._t("cover")} · ${this._t(coverHero.key)}`)}</span></div>`);
     }
+    const compact = this._compact();
     const big = w
       ? `<div class="big clickable" role="button" tabindex="0" data-entity="${esc(w.entity)}" aria-label="${esc(`${this._t("water_temperature")} ${this._value(w).v} ${w.unit}`)}"><span class="val">${esc(this._value(w).v)}<small>${esc(w.unit)}</small></span><span class="lbl">${esc(this._t("water"))}</span></div>`
       : "";
-    return `<div class="hero">${this._illustrated() ? "" : this._sceneHtml(m, undefined, true)}<div class="info">${big}${lines.join("")}</div></div>`;
+    return `<div class="hero">${compact || this._illustrated() ? "" : this._sceneHtml(m, undefined, true)}<div class="info">${compact ? `<div class="pair">${big}${this._heroTarget(m)}</div>` : big}${lines.join("")}</div></div>`;
   }
 
   // Control buttons of the equipment that can be switched: pump, light, heat pump, cover, electrolyser.
@@ -1316,6 +1317,36 @@ export class PoolCard extends HTMLElement {
     return this._section("robot", ICONS.robot, this._t("robot"), body);
   }
 
+  // The heater's target between its − and + buttons, its thermostat's limits and step kept by the action; and why a
+  // change did not go through.
+  _setpoint(m) {
+    const r = m.roles;
+    const a = m.hp?.attributes || {};
+    const loc = this._locale();
+    const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
+    const target = Number.isFinite(a.temperature) ? `${fmtNum(a.temperature, 1, loc)} ${unit}` : "";
+    const off = !valid(m.hp) || !Number.isFinite(a.temperature) || m.hp.state === "off";
+    const setpoint = Number.isFinite(a.temperature)
+      ? `<div class="setpoint"><button class="btn small" data-action="temp_down" data-entity="${esc(r.heat_pump)}" title="−" aria-label="${esc(this._t("lower_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.minus)}</button><span class="v${this._pendingTemp.has(r.heat_pump) ? " pending" : ""}" title="${esc(this._t("target"))}" aria-live="polite">${esc(target)}</span><button class="btn small" data-action="temp_up" data-entity="${esc(r.heat_pump)}" title="+" aria-label="${esc(this._t("raise_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.plus)}</button></div>`
+      : "";
+    const failed = this._tempFailed.has(r.heat_pump) ? `<div class="setpoint-failed" role="alert">${svgIcon(ICONS.alert)}<span>${esc(this._t("target_failed"))}</span></div>` : "";
+    return setpoint + failed;
+  }
+
+  // `layout: compact`: what is looked at first, the water and the target, on one line.
+  _compact() {
+    return this._config.layout === "compact";
+  }
+
+  // The heater's target beside the water: its buttons, or its value alone without the controls.
+  _heroTarget(m) {
+    const v = m.hp?.attributes?.temperature;
+    if (!Number.isFinite(v)) return "";
+    const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
+    const body = this._config.show_controls === false ? `<div class="setpoint"><span class="v">${esc(`${fmtNum(v, 1, this._locale())} ${unit}`)}</span></div>` : this._setpoint(m);
+    return `<div class="target">${body}<span class="lbl">${esc(this._t("target"))}</span></div>`;
+  }
+
   _equipment(m) {
     const r = m.roles;
     const tiles = [];
@@ -1323,16 +1354,9 @@ export class PoolCard extends HTMLElement {
     const tile = (entity, icon, label, value, cls = "", extra = "") =>
       `<div class="tile ${cls}"><div class="k clickable" role="button" tabindex="0" data-entity="${esc(entity)}">${svgIcon(icon)}<span>${esc(label)}</span></div><div class="v">${esc(value)}</div>${extra}</div>`;
     if (m.hp) {
-      const a = m.hp.attributes || {};
       const mode = !valid(m.hp) ? this._t("unavailable") : heating(m.hp) ? this._t("heating") : m.hp.state === "off" ? this._t("off") : this._t("idle");
-      const unit = this._hass.config?.unit_system?.temperature || m.metrics.water_temperature?.unit || "°C";
-      const target = Number.isFinite(a.temperature) ? `${fmtNum(a.temperature, 1, loc)} ${unit}` : "";
-      const off = !valid(m.hp) || !Number.isFinite(a.temperature) || m.hp.state === "off";
-      const setpoint = Number.isFinite(a.temperature)
-        ? `<div class="setpoint"><button class="btn small" data-action="temp_down" data-entity="${esc(r.heat_pump)}" title="−" aria-label="${esc(this._t("lower_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.minus)}</button><span class="v${this._pendingTemp.has(r.heat_pump) ? " pending" : ""}" title="${esc(this._t("target"))}" aria-live="polite">${esc(target)}</span><button class="btn small" data-action="temp_up" data-entity="${esc(r.heat_pump)}" title="+" aria-label="${esc(this._t("raise_target"))}"${off ? " disabled" : ""}>${svgIcon(ICONS.plus)}</button></div>`
-        : "";
-      const failed = this._tempFailed.has(r.heat_pump) ? `<div class="setpoint-failed" role="alert">${svgIcon(ICONS.alert)}<span>${esc(this._t("target_failed"))}</span></div>` : "";
-      tiles.push(tile(r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), mode, heating(m.hp) ? "warn" : valid(m.hp) && m.hp.state !== "off" ? "active" : "idle", setpoint + failed));
+      const setpoint = this._setpoint(m);
+      tiles.push(tile(r.heat_pump, ICONS.heat_pump, this._t("heat_pump"), mode, heating(m.hp) ? "warn" : valid(m.hp) && m.hp.state !== "off" ? "active" : "idle", setpoint));
     }
     if (m.electro) {
       const s = m.electro;
@@ -1405,10 +1429,13 @@ export class PoolCard extends HTMLElement {
     const c = this._config;
     const parts = [this._hero(m)];
     const controls = this._controls(m);
-    if (controls) parts.push(`<div class="controls${Number(c.controls_columns) === 2 ? " two" : ""}">${controls}</div>`);
-    if (m.quality.length) {
+    const compact = this._compact();
+    if (controls) parts.push(`<div class="controls${Number(c.controls_columns) === 2 || (compact && !c.controls_columns) ? " two" : ""}">${controls}</div>`);
+    // The water's temperature is at the top already.
+    const quality = compact && m.metrics.water_temperature ? m.quality.filter((r) => r !== "water_temperature") : m.quality;
+    if (quality.length) {
       parts.push(
-        `<div class="section"><div class="section-title">${svgIcon(ICONS.water)}<span>${esc(this._t("water_quality"))}</span></div><div class="gauges">${m.quality.map((r) => this._gauge(m.metrics[r])).join("")}</div></div>`,
+        `<div class="section"><div class="section-title">${svgIcon(ICONS.water)}<span>${esc(this._t("water_quality"))}</span></div><div class="gauges${compact ? " compact" : ""}">${quality.map((r) => this._gauge(m.metrics[r])).join("")}</div></div>`,
       );
     }
     if (c.show_advice !== false) parts.push(this._advice(m));

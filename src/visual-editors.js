@@ -99,7 +99,7 @@ export class PoolEditorBase extends HTMLElement {
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
-        const defaults = { ...Object.fromEntries(toggles), kind: "auto", illustration_theme: "auto", controls_columns: "auto", collapsed: DEFAULT_COLLAPSED };
+        const defaults = { ...Object.fromEntries(toggles), kind: "auto", illustration_theme: "auto", layout: "default", controls_columns: "auto", collapsed: DEFAULT_COLLAPSED };
         for (let [k, v] of Object.entries(config)) {
           // Keep the YAML minimal: drop empty values and options left at their default.
           if (v && typeof v === "object" && !Array.isArray(v)) {
@@ -113,7 +113,7 @@ export class PoolEditorBase extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const data = { kind: "auto", illustration_theme: "auto", collapsed: DEFAULT_COLLAPSED, ...this._config, controls_columns: Number(this._config.controls_columns) === 2 ? "2" : "auto" };
+    const data = { kind: "auto", illustration_theme: "auto", layout: "default", collapsed: DEFAULT_COLLAPSED, ...this._config, controls_columns: Number(this._config.controls_columns) === 2 ? "2" : "auto" };
     for (const f of this.constructor.extraFields(() => "")) if (f.type === "expandable" && f.name) data[f.name] = { ...data[f.name] };
     for (const [name, def] of toggles) if (data[name] === undefined) data[name] = def;
     this._form.hass = this._hass;
@@ -156,6 +156,7 @@ export class PoolCardEditor extends PoolEditorBase {
     return [
       { name: "image", selector: { text: {} } },
       { name: "illustration_theme", selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) } } },
+      { name: "layout", selector: { select: { mode: "dropdown", options: ["default", "compact"].map((v) => ({ value: v, label: tr(`layout_${v}`) })) } } },
       { name: "controls_columns", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: tr("columns_auto") }, { value: "2", label: "2" }] } } },
       { name: "filtration_hours", selector: { number: { min: 0, max: 24, step: 0.5, mode: "box", unit_of_measurement: "h" } } },
       {

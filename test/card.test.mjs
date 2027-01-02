@@ -1108,3 +1108,20 @@ test("issue #59: the buttons in the order asked for, the card's and the extra on
   assert.match(html(newCard(hotTubConfig)), /<div class="controls">/);
   for (const controls_order of ["light", {}, null, []]) assert.deepEqual(entities(html(newCard({ ...hotTubConfig, controls_order }))), usual);
 });
+
+test("layout: compact — the water and the target on one line, no gauge repeating the water (#64)", () => {
+  const body = (config, hass = makeHass()) => newCard({ ...poolConfig, ...config }, hass).shadowRoot.innerHTML.replace(/<style>[\s\S]*?<\/style>/g, "");
+  const usual = body({});
+  const out = body({ layout: "compact" });
+  assert.doesNotMatch(usual, /class="pair"|gauges compact/);
+  assert.match(out, /class="pair"><div class="big[\s\S]*?<div class="target"><div class="setpoint"><button[^>]*data-action="temp_down"[\s\S]*?data-action="temp_up"/);
+  assert.match(out, /class="gauges compact"/);
+  assert.match(out, /class="controls two"/);
+  assert.doesNotMatch(body({ layout: "compact", controls_columns: "auto" }), /class="controls two"/);
+  const gauges = (h) => h.match(/class="gauge /g).length;
+  assert.equal(gauges(out), gauges(usual) - 1);
+  // Read-only: the target alone; no heater: no target.
+  const read = body({ layout: "compact", show_controls: false });
+  assert.match(read, /class="target"><div class="setpoint"><span class="v">/);
+  assert.doesNotMatch(body({ layout: "compact", heat_pump: "climate.none" }), /class="target"/);
+});
