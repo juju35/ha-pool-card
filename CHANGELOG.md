@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **`layout: compact`**: the water and the target with its − / + buttons on one line, each measure with its value and its whole range, readable on a phone, and the buttons two by two. In YAML and in the visual editor (#64).
+
 ## 1.12.0 - 2027-01-02
 
 ### Features
